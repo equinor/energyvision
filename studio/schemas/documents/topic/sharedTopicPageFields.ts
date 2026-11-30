@@ -87,6 +87,7 @@ export const content = {
           ...props.schemaType,
           of: props.schemaType.of.filter(
             (member) =>
+              member.name !== 'promoTileArray' &&
               member.name !== 'promoteTopics' &&
               member.name !== 'promoteTopicsV2' &&
               member.name !== 'promoteExternalLinkV2' &&

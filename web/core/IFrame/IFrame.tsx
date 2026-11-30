@@ -22,11 +22,11 @@ import { LogoPrimary } from '../Logo/Logo';
 import { Typography } from '../Typography';
 import RequestConsentContainer from './RequestConsentContainer';
 
-const calculatePadding = (aspectRatio: string): string => {
-  const ratio = aspectRatio.split(':');
-  const percentage = (parseInt(ratio[1], 10) / parseInt(ratio[0], 10)) * 100;
-
-  return `${percentage}%`;
+const aspectRatioClasses: Record<string, string> = {
+  '16:9': 'aspect-video',
+  '9:16': 'aspect-[9/16]',
+  '4:3': 'aspect-4/3',
+  '1:1': 'aspect-square',
 };
 
 const isIframeAllowedByCsp = (url: string) => {
@@ -131,9 +131,7 @@ export const IFrame = forwardRef<HTMLDivElement, IFrameProps>(function IFrame(
 
   if (!url) return null;
   const isBlockedByCsp = !isIframeAllowedByCsp(url);
-  const containerPadding = height
-    ? `${height}px`
-    : calculatePadding(aspectRatio);
+  const aspectRatioClass = aspectRatioClasses[aspectRatio] ?? 'aspect-video';
 
   const iframeElement = (
     <>
@@ -146,10 +144,11 @@ export const IFrame = forwardRef<HTMLDivElement, IFrameProps>(function IFrame(
         />
       )}
       <div
-        className="relative w-full overflow-hidden"
-        style={{
-          paddingBottom: containerPadding,
-        }}
+        className={twMerge(
+          'relative w-full overflow-hidden',
+          !height && aspectRatioClass,
+        )}
+        {...(height && { style: { height: `${height}px` } })}
       >
         {isBlockedByCsp ? (
           <div
@@ -164,7 +163,11 @@ export const IFrame = forwardRef<HTMLDivElement, IFrameProps>(function IFrame(
           </div>
         ) : (
           <iframe
-            className="absolute inset-0 h-full w-full border-0"
+            className={twMerge(
+              'block w-full border-0',
+              aspectRatioClass,
+              height && 'h-full',
+            )}
             allowFullScreen
             loading="lazy"
             src={url}
