@@ -2,7 +2,12 @@ import { magazineSlug } from '@energyvision/shared/satelliteConfig';
 import { bookmarks } from '@equinor/eds-icons';
 import { toPlainText } from '@portabletext/react';
 import slugify from '@sindresorhus/slugify';
-import type { PortableTextBlock, Rule, SanityDocument } from 'sanity';
+import type {
+  ArrayOfObjectsInputProps,
+  PortableTextBlock,
+  Rule,
+  SanityDocument,
+} from 'sanity';
 import { formatDate } from '@/helpers/formatDate';
 import blocksToText from '../../helpers/blocksToText';
 import { EdsIcon } from '../../icons';
@@ -202,6 +207,7 @@ export default {
         { type: 'textBlock' },
         { type: 'teaser' },
         { type: 'textTeaser' },
+        { type: 'statCallout' },
         { type: 'fullWidthImage' },
         { type: 'fullWidthVideo' },
         { type: 'figure' },
@@ -210,6 +216,7 @@ export default {
         { type: 'accordion' },
         { type: 'promoTileArray' },
         { type: 'promotion' },
+        { type: 'promotionsV2' },
         { type: 'iframe' },
         { type: 'imageCarousel' },
         { type: 'iframeCarousel' },
@@ -218,6 +225,20 @@ export default {
         { type: 'anchorLink' },
         { type: 'tabs' },
       ],
+      components: {
+        input: (props: ArrayOfObjectsInputProps) =>
+          props.renderDefault({
+            ...props,
+            schemaType: {
+              ...props.schemaType,
+              of: props.schemaType.of.filter(
+                (member) =>
+                  member.name !== 'promoTileArray' &&
+                  member.name !== 'promotion',
+              ),
+            },
+          }),
+      },
     },
     {
       title: 'Hide footer component',

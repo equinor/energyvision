@@ -10,6 +10,8 @@ import type { Image as ImageType } from '@/core/Image/imageUtilities';
 import { BaseLink } from '@/core/Link/BaseLink';
 import { ModalPromotion } from '@/core/Promotion/ModalPromotion';
 import { Typography } from '@/core/Typography';
+import { distributeIntoRows } from '@/lib/helpers/distributeIntoRows';
+import { useMediaQuery } from '@/lib/hooks/useMediaQuery';
 import Blocks from '@/portableText/Blocks';
 import { urlForImage } from '@/sanity/lib/utils';
 import CallToActions from '@/sections/CallToActions';
@@ -39,7 +41,8 @@ export type PersonListData = {
   title?: PortableTextBlock[];
   hideTitle?: boolean;
   ingress?: PortableTextBlock[];
-  items: PersonListItem[];
+  gridColumns?: '2' | '3' | '4' | null;
+  items?: PersonListItem[] | null;
   designOptions?: {
     background?: {
       backgroundUtility?: ColorKeys;
@@ -112,6 +115,9 @@ const PersonList = forwardRef<HTMLDivElement, PersonListProps>(
   function PersonList({ anchor, data, className }, ref) {
     const backgroundUtility = data.designOptions?.background?.backgroundUtility;
     const foreground = data.designOptions?.foreground;
+    const items = data.items ?? [];
+    const isSmallScreen = useMediaQuery('(min-width: 640px)');
+    const isLargeScreen = useMediaQuery('(min-width: 1024px)');
 
     // Read the deep-link after hydration instead of useSearchParams, which would postpone
     // this subtree during prerender and force a resume/replay on every request.
@@ -130,7 +136,7 @@ const PersonList = forwardRef<HTMLDivElement, PersonListProps>(
     return (
       <>
         <JsonLdScript
-          data={buildPersonListJsonLd(data.items)}
+          data={buildPersonListJsonLd(items)}
           scriptKey={`person-list-jsonld-${data.id}`}
         />
         <section
@@ -164,13 +170,26 @@ const PersonList = forwardRef<HTMLDivElement, PersonListProps>(
             )}
 
             {(() => {
-              const validItems = data.items.filter((item) => item.person);
+              const validItems = items.filter((item) => item.person);
               const highlighted = validItems.find((item) => item.highlighted);
               const rest = validItems.filter((item) => !item.highlighted);
+              const columns = data.gridColumns ?? '3';
+              const maxColumns =
+                isSmallScreen === false
+                  ? 1
+                  : isLargeScreen === false && isSmallScreen === true
+                    ? 2
+                    : Number(columns);
+              const rows = distributeIntoRows(rest, maxColumns);
+              const itemBasisClass = {
+                '2': 'sm:basis-[calc(50%-0.75rem)]',
+                '3': 'sm:basis-[calc(50%-0.75rem)] lg:basis-[calc(33.333%-1rem)]',
+                '4': 'sm:basis-[calc(50%-0.75rem)] lg:basis-[calc(25%-1.125rem)]',
+              }[columns];
 
               const renderCard = (item: PersonListItem) => (
                 <ModalPromotion
-                  className="h-full"
+                  className="h-full min-w-0"
                   id={item.id}
                   title={item.person?.name}
                   image={item.person?.image}
@@ -235,15 +254,21 @@ const PersonList = forwardRef<HTMLDivElement, PersonListProps>(
                       </li>
                     </ul>
                   )}
-                  {rest.length > 0 && (
-                    <ul className="m-0 flex list-none flex-wrap justify-center gap-6 p-0">
-                      {rest.map((item) => (
-                        <li key={item.id} className="flex w-full md:w-75">
+                  {rows.map((row) => (
+                    <ul
+                      key={row[0].id}
+                      className="m-0 flex list-none flex-wrap justify-center gap-6 p-0"
+                    >
+                      {row.map((item) => (
+                        <li
+                          key={item.id}
+                          className={twMerge('flex basis-full', itemBasisClass)}
+                        >
                           {renderCard(item)}
                         </li>
                       ))}
                     </ul>
-                  )}
+                  ))}
                 </div>
               );
             })()}

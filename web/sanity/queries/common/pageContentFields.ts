@@ -615,6 +615,7 @@ _type == "keyNumbers" =>{
   _type == "personList" => {
     "type": _type,
     "id": _key,
+    gridColumns,
     title[]{
       ...,
       ${markDefs},
