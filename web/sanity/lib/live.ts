@@ -11,7 +11,7 @@ import { token } from './token';
 
 export const { sanityFetch, SanityLive } = defineLive({
   client,
-  // Required for showing draft content when the Sanity Presentation Tool is used
+  // Required for server-side draft content in the document-pane preview
   serverToken: token,
   // Required for stand-alone live previews, the token is only shared to the browser if it's a valid Next.js Draft Mode session
   browserToken: token,
@@ -69,6 +69,5 @@ export async function getDynamicFetchOptions(searchParams: {
   const studioPerspective = (searchParams['sanity-preview-perspective'] ??
     'drafts') as LivePerspective | 'drafts';
 
-  // if draft mode is enabled resolve the perspective from the url '
-  return { perspective: studioPerspective, stega: true };
+  return { perspective: studioPerspective, stega: false };
 }

@@ -1,8 +1,5 @@
 'use client';
 import type { PortableTextBlock } from '@portabletext/types';
-//TODO check this
-// eslint-disable-next-line import/no-unresolved
-import { useIsPresentationTool } from 'next-sanity/hooks';
 import {
   forwardRef,
   type HTMLAttributes,
@@ -100,14 +97,12 @@ export const IFrame = forwardRef<HTMLDivElement, IFrameProps>(function IFrame(
   },
   ref,
 ) {
-  const isPresentationTool = useIsPresentationTool();
   const cookieConsent = useConsent(cookiePolicy);
   const [draftModeEnabled, setDraftModeEnabled] = useState(false);
   useEffect(() => {
     setDraftModeEnabled(document.cookie.includes('__prerender_bypass='));
   }, []);
-  const isPreview =
-    isPresentationTool || draftModeEnabled || dataset === 'global-development';
+  const isPreview = draftModeEnabled || dataset === 'global-development';
   const [consented, setConsented] = useState(() =>
     cookiePolicy.every((policy) => policy === 'none'),
   );
