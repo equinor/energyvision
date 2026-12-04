@@ -201,7 +201,11 @@ const getConfig = (
         Flags.HAS_NEWSLETTER_RESEND &&
         context.schemaType === 'news' &&
         context.versionType === 'published' &&
-        isAllowed(context.currentUser?.roles, ['administrator', 'developer'])
+        isAllowed(context.currentUser?.roles, [
+          'administrator',
+          'developer',
+          'editor',
+        ])
       )
         prev.push(ResendNewsletterAction);
       return prev
