@@ -57,12 +57,11 @@ For `Module <id> was instantiated because it was required from module <id>, but 
 
 Anything under `next/dist/*` is internal to Next.js, not public API. Paths and exports can move or change in any release without notice. Prefer the public API, and flag every `next/dist/*` import you find or are about to add.
 
-Watch out for this one in particular:
+The default `htmlLimitedBots` list is the case to know about:
 
-- `web/next.config.ts` imports `HTML_LIMITED_BOT_UA_RE` from `next/dist/shared/lib/router/utils/html-bots` to build `htmlLimitedBots`. Setting `htmlLimitedBots` replaces the default bot list of Next.js instead of extending it, so the default list is imported and the AI crawlers are appended to it.
-- The trade-off is deliberate. If Next.js moves or renames the module, the build fails loudly. The alternative is copying the list into the repo, which keeps building but silently drifts from the defaults of Next.js.
-- On every Next.js upgrade, check that the import still resolves, that `next.config.ts` still loads, and that the default list still contains the bots we rely on.
-- If the import breaks, first look for the new location in `node_modules/next/dist/`. Only copy the list as a last resort, and then note next to it which Next.js version it was copied from so it can be re-synced.
+- Setting `htmlLimitedBots` in `web/next.config.ts` replaces the default bot list of Next.js instead of extending it, and Next.js has no public export of that list.
+- Do not import it from `next/dist/shared/lib/router/utils/html-bots`. `web/next.config.ts` keeps a copy of the default list instead, with the Next.js version it was copied from, and appends the AI crawlers to it.
+- A copy does not follow changes in Next.js. On every Next.js upgrade, compare it with `packages/next/src/shared/lib/router/utils/html-bots.ts` in the Next.js source, or `node_modules/next/dist/shared/lib/router/utils/html-bots.js`, and update the copy and the version in its comment.
 
 ### Time zone formatting and prerendering
 

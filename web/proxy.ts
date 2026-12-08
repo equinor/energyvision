@@ -2,10 +2,15 @@ import { type NextRequest, NextResponse } from 'next/server';
 import createMiddleware from 'next-intl/middleware';
 import { addSearchToUrl } from './common/helpers/addSearchToUrl';
 import {
+  followRedirects,
+  type RedirectStep,
+} from './common/helpers/followRedirects';
+import {
   getExternalRedirectUrl,
   getRedirectUrl,
 } from './common/helpers/redirects';
 import { routing } from './i18n/routing';
+import { defaultLanguage } from './languageConfig';
 import archivedNews from './lib/archive/archivedNewsPaths.json';
 import { crawlableDomains } from './lib/helpers/domainHelpers';
 import { Flags } from './sanity/helpers/datasetHelpers';
@@ -16,7 +21,7 @@ import { getDnsRedirect } from './sanity/interface/redirects';
 const PERMANENT_REDIRECT = 301;
 const BAD_REQUEST = 400;
 //const TEMPORARY_REDIRECT = 302
-// A longer chain is most likely redirects in Sanity pointing at each other
+// A longer chain is most likely redirects in Sanity pointing at each other, and is not followed
 const MAX_REDIRECT_HOPS = 10;
 const DOT_HTML = '.html';
 const IS_ARCHIVED_NEWS_DOWNLOADS =
@@ -46,11 +51,6 @@ const permanentRedirect = (destination: string, search: string) =>
     PERMANENT_REDIRECT,
   );
 
-type RedirectStep =
-  | { type: 'external'; url: string }
-  | { type: 'www'; host: string }
-  | { type: 'path'; pathname: string };
-
 /** The redirect a request to this host and pathname gets, if any. */
 const getRedirectStep = async (
   host: string,
@@ -60,7 +60,7 @@ const getRedirectStep = async (
   // Check if it is a DNS redirect
   const dnsRedirect = getDnsRedirect(host, pathname);
   if (dnsRedirect) {
-    return { type: 'external', url: dnsRedirect };
+    return { type: 'dns', url: dnsRedirect };
   }
 
   // Redirect to www, but only when that is one of the sites' own domains.
@@ -100,10 +100,11 @@ const getRedirectStep = async (
   const redirect = await getRedirectUrl(pathname, locale);
   if (redirect) {
     const redirectLocale = getLocaleFromIso(redirect.lang);
-    return {
-      type: 'path',
-      pathname: `/${redirectLocale}${redirect.to !== '/' ? redirect.to : ''}`,
-    };
+    // The default locale has no prefix, see localePrefix in i18n/routing
+    const localePrefix =
+      redirectLocale !== defaultLanguage.locale ? `/${redirectLocale}` : '';
+    const slug = redirect.to !== '/' ? redirect.to : '';
+    return { type: 'path', pathname: `${localePrefix}${slug}` || '/' };
   }
 
   // Check if pathname ends with .html
@@ -151,39 +152,39 @@ export async function proxy(request: NextRequest) {
 
   // Follow the redirects this request would get one after the other,
   // and answer with a single redirect to where they end up.
-  let host = String(request.headers.get('host'));
-  let baseUrl = origin;
-  let destination = pathname;
-  let isRedirected = false;
+  const redirect = await followRedirects({
+    host: String(request.headers.get('host')),
+    pathname,
+    maxHops: MAX_REDIRECT_HOPS,
+    getStep: (host, path) => getRedirectStep(host, path, locale),
+    // The rewrite and redirect above
+    isHandledByCaller: (path) =>
+      isArchivedNewsDownload(path) || isStatoilEnrollmentForm(path),
+  });
 
-  for (let hop = 0; hop < MAX_REDIRECT_HOPS; hop++) {
-    // These are handled above once the redirected request comes in
-    if (
-      isRedirected &&
-      (isArchivedNewsDownload(destination) ||
-        isStatoilEnrollmentForm(destination))
-    ) {
-      break;
-    }
-
-    const step = await getRedirectStep(host, destination, locale);
-    if (!step) break;
-
-    if (step.type === 'external') {
-      return permanentRedirect(step.url, search);
-    }
-
-    if (step.type === 'www') {
-      host = step.host;
-      baseUrl = `https://${host}`;
-    } else {
-      destination = step.pathname;
-    }
-    isRedirected = true;
+  // DNS redirects only go to our own sites, see getDnsRedirect
+  if (redirect.type === 'dns') {
+    return permanentRedirect(redirect.url, search);
   }
 
-  if (isRedirected) {
-    return permanentRedirect(`${baseUrl}${destination}`, search);
+  // The query string is not passed on: the destination is another site, set by editors in Sanity
+  if (redirect.type === 'external') {
+    return NextResponse.redirect(redirect.url, PERMANENT_REDIRECT);
+  }
+
+  if (redirect.type === 'location') {
+    // The origin comes from the Host header, which cannot be trusted. It is only used for redirects
+    // within the same host, and Next.js sends those with a relative Location, so the host never
+    // reaches the response. That stops if skipProxyUrlNormalize is turned on in next.config.
+    const baseUrl = redirect.wwwHost ? `https://${redirect.wwwHost}` : origin;
+    return permanentRedirect(`${baseUrl}${redirect.pathname}`, search);
+  }
+
+  if (redirect.type === 'loop') {
+    // Redirecting would keep the visitor in the loop, so the path is served as it is
+    console.error(
+      `Redirects for ${pathname} point at each other or form a chain longer than ${MAX_REDIRECT_HOPS}. Check the redirects in Sanity.`,
+    );
   }
 
   return handleI18nRequest(request);
