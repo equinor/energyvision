@@ -6,6 +6,7 @@ import {
   getRedirectUrl,
 } from './common/helpers/redirects';
 import { routing } from './i18n/routing';
+import { defaultLanguage } from './languageConfig';
 import archivedNews from './lib/archive/archivedNewsPaths.json';
 import { crawlableDomains } from './lib/helpers/domainHelpers';
 import { Flags } from './sanity/helpers/datasetHelpers';
@@ -100,10 +101,11 @@ const getRedirectStep = async (
   const redirect = await getRedirectUrl(pathname, locale);
   if (redirect) {
     const redirectLocale = getLocaleFromIso(redirect.lang);
-    return {
-      type: 'path',
-      pathname: `/${redirectLocale}${redirect.to !== '/' ? redirect.to : ''}`,
-    };
+    // The default locale has no prefix, see localePrefix in i18n/routing
+    const localePrefix =
+      redirectLocale !== defaultLanguage.locale ? `/${redirectLocale}` : '';
+    const slug = redirect.to !== '/' ? redirect.to : '';
+    return { type: 'path', pathname: `${localePrefix}${slug}` || '/' };
   }
 
   // Check if pathname ends with .html
