@@ -5,7 +5,7 @@ import {
 } from '@/sanity/queries/redirects';
 import { createRefreshingCache } from './refreshingCache';
 
-const REDIRECTS_TTL_MS = 5 * 60 * 1000;
+const REDIRECTS_TTL_MS = 24 * 60 * 60 * 1000;
 const REDIRECTS_RETRY_MS = 30 * 1000;
 const REDIRECTS_FETCH_TIMEOUT_MS = 10 * 1000;
 
@@ -49,7 +49,7 @@ const loadRedirectLookup = async () => {
 };
 
 // All redirects are kept in memory so that the proxy doesn't query Sanity on every request.
-// Changes made in the studio are picked up within REDIRECTS_TTL_MS.
+// Changes made in the studio are picked up within 24 hours.
 const getRedirectLookup = createRefreshingCache({
   load: loadRedirectLookup,
   ttlMs: REDIRECTS_TTL_MS,
