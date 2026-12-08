@@ -9,7 +9,6 @@ if (!archiveServerHostname || archiveServerHostname === 'undefined') {
 import path from 'node:path';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
-import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-bots';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { crawlableDomains } from './lib/helpers/domainHelpers';
 //import { getAllRedirects } from './sanity/interface/redirects'
@@ -27,9 +26,14 @@ const AI_CRAWLER_USER_AGENTS = [
   'PerplexityBot',
 ];
 
-// Setting htmlLimitedBots replaces the default list of Next.js, so the default list is kept and extended.
+// Setting htmlLimitedBots replaces the default list of Next.js instead of extending it, and Next.js
+// has no public export of that list. This is a copy of the default in Next.js 16.4.5, from
+// packages/next/src/shared/lib/router/utils/html-bots.ts. Compare it with that file when upgrading Next.js.
+const NEXT_DEFAULT_HTML_LIMITED_BOTS =
+  /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i;
+
 const htmlLimitedBots = new RegExp(
-  `${HTML_LIMITED_BOT_UA_RE.source}|${AI_CRAWLER_USER_AGENTS.join('|')}`,
+  `${NEXT_DEFAULT_HTML_LIMITED_BOTS.source}|${AI_CRAWLER_USER_AGENTS.join('|')}`,
   'i',
 );
 
