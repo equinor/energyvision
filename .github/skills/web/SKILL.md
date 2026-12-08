@@ -53,6 +53,28 @@ Before any Next.js work, find and read the relevant doc in node_modules/next/dis
 
 For `Module <id> was instantiated because it was required from module <id>, but the module factory is not available` during prerendering, check whether the same runtime module is imported statically in one part of the route graph and dynamically with `import()` elsewhere. This is a reported Turbopack failure mode ([Next.js issue #98099](https://github.com/vercel/next.js/issues/98099)). Compare resolved module paths, not just import strings, and ignore `import type` references because TypeScript erases them. Using one loading mode consistently is a mitigation to test, not proof of cause. 
 
+### Internal Next.js imports (`next/dist/*`)
+
+Anything under `next/dist/*` is internal to Next.js, not public API. Paths and exports can move or change in any release without notice. Prefer the public API, and flag every `next/dist/*` import you find or are about to add.
+
+Watch out for this one in particular:
+
+- `web/next.config.ts` imports `HTML_LIMITED_BOT_UA_RE` from `next/dist/shared/lib/router/utils/html-bots` to build `htmlLimitedBots`. Setting `htmlLimitedBots` replaces the default bot list of Next.js instead of extending it, so the default list is imported and the AI crawlers are appended to it.
+- The trade-off is deliberate. If Next.js moves or renames the module, the build fails loudly. The alternative is copying the list into the repo, which keeps building but silently drifts from the defaults of Next.js.
+- On every Next.js upgrade, check that the import still resolves, that `next.config.ts` still loads, and that the default list still contains the bots we rely on.
+- If the import breaks, first look for the new location in `node_modules/next/dist/`. Only copy the list as a last resort, and then note next to it which Next.js version it was copied from so it can be re-synced.
+
+### Time zone formatting and prerendering
+
+Crawlers that don't run JavaScript only see page content that is in place in the HTML. React emits a Suspense boundary with more than a little content as a fallback plus a hidden streamed segment, also when the content is ready. A page-wide boundary therefore gives those crawlers the loading skeleton instead of the page.
+
+- Do not add a `loading.tsx` or another boundary with a fallback around the published home page content in `web/app/[locale]/page.tsx`. The same goal applies to other routes, but `app/[locale]/(pages)` still has page-wide boundaries.
+- Do not use `@date-fns/tz` (`TZDate`, `tz()`) in `web`. `TZDate` creates a `Date` without arguments when constructed, which reads the current time. Next.js fails the build when a Client Component does that in the prerendered shell without a Suspense boundary above it. The dependency was removed from `web` for this reason.
+- Use `formatInTimeZone` and `wallClockToDate` from `web/lib/helpers/timeZone.ts` instead. They do the time zone math with `Intl.DateTimeFormat` and keep date-fns `format` with its bundled locales for the text, so the output is the same on the server and in every browser.
+- Do not switch the text formatting itself to `Intl.DateTimeFormat`. It changes the strings in several locales (connector words, commas, 12-hour clocks) and depends on the locale data of the runtime, which can differ between the server and a browser.
+- A Client Component that really needs the current time during render needs its own Suspense boundary with `fallback={null}`. Keep it around the smallest possible content, so the surrounding content stays in place.
+- The home page content differs per dataset, so a component that reads the current time can pass the build for one site and fail it for another. After touching this, build against the datasets in `satellites.json`, e.g. `NEXT_PUBLIC_SANITY_DATASET=global pnpm exec next build --webpack` from `web/`.
+
 ## Web Sub-Skills
 
 - `next-dev-loop`: Verify Next.js runtime behavior after app code changes using a running development server.
@@ -138,6 +160,7 @@ If found in manually written code, inform the user and suggest refactor:
 - `Record<string, unknown>` used instead of a proper type definition.
 - Type assertions (`as`) used without a preceding runtime check.
 - Components exceeding ~200 lines without clear justification.
+- Imports from `next/dist/*`, which are internal Next.js modules and not public API. See "Internal Next.js imports".
 
 <!-- BEGIN:nextjs-agent-rules -->
 
