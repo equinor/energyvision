@@ -19,7 +19,14 @@ allowBuilds:
   '@swc/core': true
   esbuild: false
   unrs-resolver: true
-#overrides:
+overrides:
+  tar: ^8.0.5
+  cross-spawn: ^7.1.0
+  smol-toml: ^1.7.1
+  ws: ^8.23.0
+  js-yaml: ^3.15.2
+  dompurify: ^3.5.0
+  "@azure/msal-node": ^7.1.0
 publicHoistPattern:
   - '*import-in-the-middle*'
   - '*require-in-the-middle*'
