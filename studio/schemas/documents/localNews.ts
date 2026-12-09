@@ -124,8 +124,11 @@ export default {
               const translatedNews = document.lang
                 ? `/${newsSlug[document.lang]}`
                 : `/${newsSlug[defaultLanguage.iso]}`;
+                const tag = (localNewsTag.translation as { language: string; value: string }[]).find(
+                  (t: any) => t.language === document.lang,
+                )?.value;
               const localNewsPath = document.lang
-                ? (localNewsTag[document.lang] as string)
+                ? (tag as string)
                 : (localNewsTag[defaultLanguage.iso] as string);
               return `${translatedNews}/${slugify(localNewsPath)}/${slug}`;
             });
