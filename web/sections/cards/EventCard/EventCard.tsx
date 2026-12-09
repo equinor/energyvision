@@ -68,7 +68,7 @@ const EventCard = forwardRef<HTMLDivElement, EventCardProps>(function EventCard(
     <div
       ref={ref}
       className={twMerge(
-        `has-focus-visible:envis-outline dark:has-focus-visible:envis-outline-invert flex h-full flex-col rounded-card px-6 py-8 text-slate-80 focus:outline-hidden dark:text-white-100`,
+        `has-focus-visible:envis-outline dark:has-focus-visible:envis-outline-invert relative flex h-full flex-col rounded-card px-6 py-8 text-slate-80 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-black-100/[2.5%] after:opacity-0 after:transition-opacity after:content-[''] hover:after:opacity-100 focus:outline-hidden motion-reduce:after:transition-none dark:text-white-100`,
         colorKeyToUtilityMap[background ?? 'gray-20'].background,
         variant === 'carousel' &&
           'h-auto min-h-[23.75rem] w-event-carousel-card-w',

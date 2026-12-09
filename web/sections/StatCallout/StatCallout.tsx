@@ -16,7 +16,7 @@ export type StatCalloutData = {
   title?: PortableTextBlock[];
   hideTitle?: boolean;
   useHorizontalScroll?: boolean;
-  items?: StatCalloutItemData[];
+  items?: StatCalloutItemData[] | null;
   designOptions?: DesignOptions;
 };
 
@@ -35,9 +35,10 @@ export const StatCallout = ({
     title,
     hideTitle = false,
     useHorizontalScroll = false,
-    items = [],
+    items: contentItems,
     designOptions,
   } = data;
+  const items = contentItems ?? [];
   const { bg, dark } = getBgAndDarkFromBackground(designOptions);
   const hasMoreThanTwoItems = items.length > 2;
 
