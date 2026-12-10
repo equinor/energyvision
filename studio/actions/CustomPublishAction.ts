@@ -44,6 +44,11 @@ export function createSetAndPublishAction(
       [documentStore, props.type, validationTargetId],
     );
     const validation = useObservable(validation$, undefined);
+    const validationIsCurrent =
+      validation?.status === 'ready' &&
+      !validation.isValidating &&
+      !validation.hasErrors &&
+      validation.revision === props.revision;
 
     if (!originalResult) return null;
 
@@ -54,10 +59,7 @@ export function createSetAndPublishAction(
       !props.draft._rev ||
       Boolean(props.version) ||
       Boolean(props.transactionSyncLock?.enabled) ||
-      validation?.status !== 'ready' ||
-      validation.isValidating ||
-      validation.hasErrors ||
-      validation.revision !== props.revision;
+      !validationIsCurrent;
 
     return {
       ...originalResult,
