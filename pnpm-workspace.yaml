@@ -5,7 +5,7 @@ packages:
   - 'packages/energyvision'
   - 'packages/typescript-config'
 
-minimumReleaseAge: 10080
+minimumReleaseAge: 2880
 # Ignore trust policy assuming they are safe due to their age
 trustPolicyIgnoreAfter: 10080
 blockExoticSubdeps: true
@@ -30,3 +30,16 @@ overrides:
 publicHoistPattern:
   - '*import-in-the-middle*'
   - '*require-in-the-middle*'
+minimumReleaseAgeExclude:
+  - '@sanity/access-ui@7.0.0'
+  - '@sanity/diff@7.0.0'
+  - '@sanity/mutator@7.0.0'
+  - '@sanity/schema@7.0.0'
+  - '@sanity/types@7.0.0'
+  - '@sanity/util@7.0.0'
+  - '@sanity/validation@7.0.0'
+  - framer-motion@15.0.2
+  - sanity@7.0.0
+  - '@sanity/vision@7.0.0'
+  - '@sanity/language-filter@6.0.1'
+  - sanity-plugin-internationalized-array@6.0.3
