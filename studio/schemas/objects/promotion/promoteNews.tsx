@@ -1,12 +1,8 @@
 import type { PortableTextBlock } from '@portabletext/react';
 import { Fragment } from 'react';
 import { TiNews } from 'react-icons/ti';
-import {
-  type PreviewProps,
-  type Reference,
-  type Rule,
-  useDocumentValues,
-} from 'sanity';
+import type { PreviewProps, Reference, Rule } from 'sanity';
+import { useDocumentValues } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import blocksToText from '../../../helpers/blocksToText';
 import {
   getTranslation,

@@ -6,8 +6,8 @@ import {
   type FormDocumentValue,
   useCopyPaste,
   useGetFormValue,
-  useTranslation,
 } from 'sanity';
+import { useTranslation } from 'sanity/i18n';
 
 export const copyAction = defineDocumentFieldAction({
   name: 'copyField',

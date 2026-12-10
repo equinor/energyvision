@@ -1,13 +1,8 @@
 import type { PortableTextBlock } from '@portabletext/react';
 import { Fragment } from 'react';
 import { RiCalendarEventFill } from 'react-icons/ri';
-import {
-  type PreviewProps,
-  type Reference,
-  type Rule,
-  useDocumentValues,
-  type ValidationContext,
-} from 'sanity';
+import type { PreviewProps, Reference, Rule, ValidationContext } from 'sanity';
+import { useDocumentValues } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { defaultBackgroundColors } from '@/schemas/defaultColors';
 import blocksToText from '../../../helpers/blocksToText';
 import { capitalizeFirstLetter } from '../../../helpers/formatters';

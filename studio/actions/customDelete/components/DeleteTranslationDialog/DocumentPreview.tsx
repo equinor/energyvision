@@ -1,4 +1,5 @@
-import { Preview, useSchema } from 'sanity';
+import { useSchema } from 'sanity';
+import { Preview } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { StudioFeedback } from '../../../../components/StudioFeedback';
 
 type DocumentPreviewProps = {
