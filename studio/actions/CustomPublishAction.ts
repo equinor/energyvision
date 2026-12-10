@@ -1,75 +1,132 @@
-import { useState } from 'react';
+import { useToast } from '@sanity/ui/toast';
+import { useMemo, useRef, useState } from 'react';
+import { useObservable } from 'react-rx';
+import { catchError, map, of } from 'rxjs';
 import {
-  type DocumentActionConfirmDialogProps,
-  type DocumentActionProps,
-  type SanityDocument,
-  useDocumentOperation,
-  useValidationStatus,
+  type DocumentActionComponent,
+  useClient,
+  useDocumentStore,
 } from 'sanity';
 
+const ACTIONS_API_VERSION = '2025-02-19';
 const FIRST_PUBLISHED_AT_FIELD_NAME = 'firstPublishedAt';
 const LAST_MODIFIED_AT_FIELD_NAME = 'lastModifiedAt';
 
-export function SetAndPublishAction(props: DocumentActionProps) {
-  const { patch, publish } = useDocumentOperation(props.id, props.type);
-  const [dialogOpen, setDialogOpen] = useState(false);
+export function createSetAndPublishAction(
+  originalAction: DocumentActionComponent,
+): DocumentActionComponent {
+  const SetAndPublishAction: DocumentActionComponent = (props) => {
+    const originalResult = originalAction(props);
+    const client = useClient({ apiVersion: ACTIONS_API_VERSION });
+    const documentStore = useDocumentStore();
+    const toast = useToast();
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [publishing, setPublishing] = useState(false);
+    const publishingRef = useRef(false);
+    const validationTargetId = props.draft?._id ?? props.id;
+    const validation$ = useMemo(
+      () =>
+        documentStore.pair
+          .validation(validationTargetId, props.type, true, {
+            listener: 'document',
+          })
+          .pipe(
+            map((status) => ({
+              status: 'ready' as const,
+              isValidating: status.isValidating,
+              hasErrors: status.validation.some(
+                (item) => item.level === 'error',
+              ),
+              revision: status.revision,
+            })),
+            catchError(() => of({ status: 'error' as const })),
+          ),
+      [documentStore, props.type, validationTargetId],
+    );
+    const validation = useObservable(validation$, undefined);
 
-  // Check for validation errors
-  const validationStatus = useValidationStatus(
-    props.draft?._id ?? props.id, // check the status for draft id specifically.
-    props.type,
-    true,
-  );
+    if (!originalResult) return null;
 
-  const hasValidationErrors = validationStatus.validation.some(
-    (item) => item.level === 'error',
-  );
+    const cannotPublish =
+      originalResult.disabled ||
+      !props.ready ||
+      !props.draft ||
+      !props.draft._rev ||
+      Boolean(props.version) ||
+      Boolean(props.transactionSyncLock?.enabled) ||
+      validation?.status !== 'ready' ||
+      validation.isValidating ||
+      validation.hasErrors ||
+      validation.revision !== props.revision;
 
-  // check if the document is already published (default publish action is disabled if it is)
-  const isDisabled =
-    validationStatus.isValidating ||
-    hasValidationErrors ||
-    Boolean(publish.disabled) ||
-    dialogOpen;
+    return {
+      ...originalResult,
+      label: 'Publish',
+      disabled: cannotPublish || dialogOpen || publishing,
+      title:
+        validation?.status === 'error'
+          ? 'Unable to validate this document'
+          : originalResult.title,
+      onHandle: () => setDialogOpen(true),
+      dialog: dialogOpen &&
+        props.draft && {
+          type: 'confirm',
+          message: 'Are you sure you want to publish?',
+          onCancel: () => setDialogOpen(false),
+          onConfirm: () => {
+            if (publishingRef.current) return;
+            if (cannotPublish || !props.draft?._rev) {
+              toast.push({
+                status: 'error',
+                title: 'Cannot publish',
+                description:
+                  'The document or its permissions changed. Close this dialog and try again.',
+              });
+              return;
+            }
 
-  return {
-    disabled: isDisabled,
-    label: 'Publish',
-    onHandle: () => {
-      // This will update the button text
-      setDialogOpen(true);
-    },
-    dialog:
-      dialogOpen &&
-      props.draft &&
-      ({
-        type: 'confirm',
-        onCancel: () => {
-          props.onComplete();
-          setDialogOpen(false);
-        },
-        onConfirm: () => {
-          const currentTimeStamp = new Date().toISOString();
-          patch.execute(
-            [
-              {
-                setIfMissing: {
-                  [FIRST_PUBLISHED_AT_FIELD_NAME]: currentTimeStamp,
+            const draft = props.draft;
+            const currentTimeStamp = new Date().toISOString();
+            publishingRef.current = true;
+            setPublishing(true);
+            client
+              .action([
+                {
+                  actionType: 'sanity.action.document.edit',
+                  draftId: draft._id,
+                  publishedId: props.id,
+                  patch: {
+                    ifRevisionID: draft._rev,
+                    setIfMissing: {
+                      [FIRST_PUBLISHED_AT_FIELD_NAME]: currentTimeStamp,
+                    },
+                    set: { [LAST_MODIFIED_AT_FIELD_NAME]: currentTimeStamp },
+                  },
                 },
-              },
-              { set: { [LAST_MODIFIED_AT_FIELD_NAME]: currentTimeStamp } },
-            ],
-            props.published as SanityDocument | undefined,
-          );
-          // Perform the publish
-          publish.execute();
-
-          // Signal that the action is completed
-          props.onComplete();
-
-          setDialogOpen(false);
+                {
+                  actionType: 'sanity.action.document.publish',
+                  draftId: draft._id,
+                  publishedId: props.id,
+                  ifPublishedRevisionId: props.published?._rev,
+                },
+              ])
+              .then(() => setDialogOpen(false))
+              .catch((error: unknown) => {
+                toast.push({
+                  status: 'error',
+                  title: 'Failed to publish',
+                  description:
+                    error instanceof Error ? error.message : String(error),
+                });
+              })
+              .finally(() => {
+                publishingRef.current = false;
+                setPublishing(false);
+              });
+          },
         },
-        message: 'Are you sure you want to publish?',
-      } as DocumentActionConfirmDialogProps),
+    };
   };
+  SetAndPublishAction.action = originalAction.action;
+  return SetAndPublishAction;
 }

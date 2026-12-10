@@ -23,7 +23,7 @@ import {
 import { structureTool } from 'sanity/structure';
 import { media } from 'sanity-plugin-media';
 import { createCustomDuplicateAction } from './actions/CustomDuplicateAction';
-import { SetAndPublishAction } from './actions/CustomPublishAction';
+import { createSetAndPublishAction } from './actions/CustomPublishAction';
 import { DeleteTranslationAction } from './actions/customDelete/DeleteTranslationAction';
 import { ResendNewsletterAction } from './actions/ResendNewsletterAction';
 import { withPrimaryTone } from './actions/withPrimaryTone';
@@ -215,7 +215,7 @@ const getConfig = (
             case 'publish':
               return withPrimaryTone(
                 ['news', 'localNews', 'magazine'].includes(context.schemaType)
-                  ? SetAndPublishAction
+                  ? createSetAndPublishAction(originalAction)
                   : originalAction,
               );
             case 'duplicate':
