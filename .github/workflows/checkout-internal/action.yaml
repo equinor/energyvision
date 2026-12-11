@@ -12,13 +12,13 @@
 #       sparse-checkout: .github/workflows/checkout-internal
 #   - uses: ./.github/workflows/checkout-internal
 #     with:
-#       app-id: ${{ secrets.GH_APP_ID }}
+#       client-id: ${{ secrets.GH_APP_ID }}
 #       private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
 name: Checkout energyvision-internal
 description: 'Generate a GitHub App token, check out equinor/energyvision-internal and configure the git identity as the app'
 inputs:
-  app-id:
-    description: 'GitHub App ID'
+  client-id:
+    description: 'GitHub App client ID'
     required: true
   private-key:
     description: 'GitHub App private key'
@@ -37,9 +37,9 @@ runs:
   steps:
     - name: Generate internal token
       id: internal-token
-      uses: actions/create-github-app-token@v1
+      uses: actions/create-github-app-token@v3
       with:
-        app-id: ${{ inputs.app-id }}
+        client-id: ${{ inputs.client-id }}
         owner: Equinor
         repositories: energyvision-internal
         private-key: ${{ inputs.private-key }}
