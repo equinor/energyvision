@@ -19,7 +19,7 @@ jobs:
         id: generate-token
         uses: actions/create-github-app-token@v3
         with:
-          client-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
           owner: ${{ github.repository_owner }}
           repositories: |
             energyvision-internal

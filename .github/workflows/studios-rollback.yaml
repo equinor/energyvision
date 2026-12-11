@@ -31,7 +31,7 @@ jobs:
         id: registry-token
         uses: actions/create-github-app-token@v3
         with:
-          client-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
           owner: Equinor
           repositories: energyvision
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
@@ -220,7 +220,7 @@ jobs:
       - name: Checkout internal as GitHub App 🛎️
         uses: ./.github/workflows/checkout-internal
         with:
-          client-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
       - name: Write to console 🗒️
         shell: bash
