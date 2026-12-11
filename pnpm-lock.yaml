@@ -9577,8 +9577,8 @@ packages:
     resolution: {integrity: sha512-stxByr12oeeOyY2BlviTNQlYV5xOj47GirPr4yA1hE9JCtxfQN0+tVbkxwCtYDQWhEKWFHsEK48ORg5jrouCAg==}
     engines: {node: '>=20'}
 
-  smol-toml@1.7.1:
-    resolution: {integrity: sha512-PPlsspAZ4jbMBu5DMFhfUGDQLu/vrL4SyBROVS37x8ynnVmFIs1VPBz1Co8Xks3TvpIaZXmU85y4DrQ+UyVFoQ==}
+  smol-toml@1.9.1:
+    resolution: {integrity: sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ==}
     engines: {node: '>= 18'}
 
   source-map-js@1.2.2:
@@ -15267,7 +15267,7 @@ snapshots:
       rxjs: 7.8.2
       semver: 7.8.6
       skills: 1.9.0
-      smol-toml: 1.7.1
+      smol-toml: 1.9.1
       string-argv: 0.3.2
       string-width: 7.2.0
       tar: 7.5.24
@@ -15370,7 +15370,7 @@ snapshots:
       rxjs: 7.8.2
       semver: 7.8.6
       skills: 1.9.0
-      smol-toml: 1.7.1
+      smol-toml: 1.9.1
       string-argv: 0.3.2
       string-width: 7.2.0
       tar: 7.5.24
@@ -17317,7 +17317,7 @@ snapshots:
     dependencies:
       '@vercel/error-utils': 2.2.0
       js-yaml: 3.15.2
-      smol-toml: 1.7.1
+      smol-toml: 1.9.1
 
   '@vercel/stega@1.1.0': {}
 
@@ -21396,7 +21396,7 @@ snapshots:
       ansi-styles: 6.2.3
       is-fullwidth-code-point: 5.1.0
 
-  smol-toml@1.7.1: {}
+  smol-toml@1.9.1: {}
 
   source-map-js@1.2.2: {}
 
