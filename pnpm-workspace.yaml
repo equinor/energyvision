@@ -20,7 +20,6 @@ allowBuilds:
   esbuild: false
   unrs-resolver: true
 overrides:
-  tar: ^8.0.5
   cross-spawn: ^7.1.0
   smol-toml: ^1.7.1
   ws: ^8.23.0
