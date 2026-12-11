@@ -21,9 +21,9 @@ jobs:
     steps:
       - name: Generate GHCR read token
         id: registry-token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ secrets.GH_APP_ID }}
           owner: Equinor
           repositories: energyvision
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
@@ -40,7 +40,7 @@ jobs:
       - name: Skip or fail if invalid 🛂
         id: validate-input
         if: ${{ steps.regex-match.outputs.match == '' }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             core.setFailed('Commit SHA is not valid. Please use the 12 characters format.')
@@ -76,7 +76,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-    if: ${{ needs.find-image.outputs.imageExists }} == true
+    if: ${{ needs.find-image.outputs.imageExists == 'true' }}
     env:
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
     steps:
@@ -87,7 +87,7 @@ jobs:
       - name: Checkout internal as GitHub App 🛎️
         uses: ./.github/workflows/checkout-internal
         with:
-          app-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ secrets.GH_APP_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
       - name: Write to console 🗒️
         shell: bash

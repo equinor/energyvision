@@ -32,9 +32,9 @@ jobs:
     steps:
       - name: Generate Fotoware repository read token
         id: fotoware-token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ secrets.GH_APP_ID }}
           owner: Equinor
           repositories: energyvision-fotoware-redirect
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
@@ -69,7 +69,7 @@ jobs:
 
       - name: Package Azure Function release build
         id: package-artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ vars.AZ_FOTOWARE_FUNC_APP_NAME }}
           path: ${{ env.BUILD_ARTIFACT_PATH }}
@@ -88,7 +88,7 @@ jobs:
     steps:
       - name: Login to Azure 🌥️
         id: login-to-azure
-        uses: azure/login@v1
+        uses: azure/login@v3
         with:
           creds: ${{ secrets.ENVIS_ACTIONS_SERVICE_PRINCIPAL }}
 
@@ -100,7 +100,7 @@ jobs:
       # Fetch published code
       - name: Download Azure function release build
         id: download-artifacts
-        uses: actions/download-artifact@v4.1.7
+        uses: actions/download-artifact@v8
         with:
           name: ${{ vars.AZ_FOTOWARE_FUNC_APP_NAME }}
           path: ${{ env.BUILD_ARTIFACT_PATH }}
