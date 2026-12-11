@@ -53,7 +53,6 @@ jobs:
           cut-off: 1w
           keep-n-most-recent: 5
           image-tags: ${{ env.TAGS_TO_KEEP }}, !*-latest
-          dry-run: true
           rust-log: container_retention_policy=debug,hyper_util=info
 
       - name: log-errors-to-slack 📄
