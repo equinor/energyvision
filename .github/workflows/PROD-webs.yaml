@@ -84,7 +84,7 @@ jobs:
       - run: rx create job deploy
           --context platform2
           -a equinor-web-sites
-          -e ${{ secrets.ENV }}
+          -e ${{ vars.ENV }}
           -f
         shell: bash
 

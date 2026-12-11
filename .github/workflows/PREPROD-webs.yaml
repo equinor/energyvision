@@ -50,7 +50,7 @@ jobs:
           python3 -m venv venv
           source venv/bin/activate
           python -m pip install ruamel.yaml
-          python ci/upgradeEnvironment.py web ${{ env.IMAGE_TAG_SHA }} ${{ secrets.ENV }}
+          python ci/upgradeEnvironment.py web ${{ env.IMAGE_TAG_SHA }} ${{ vars.ENV }}
           git remote set-url origin https://github.com/equinor/energyvision-internal.git
           if [[ `git status --porcelain` ]]
           then
