@@ -7,9 +7,10 @@ import type { ImageWithAlt } from './imageWithAlt';
 
 type StatCalloutItem = {
   title?: PortableTextBlock[];
+  ingress?: PortableTextBlock[];
   caption?: PortableTextBlock[];
   titleVerticalAlignment?: 'top' | 'center' | 'bottom';
-  backgroundType?: 'image' | 'video' | 'color';
+  backgroundType?: 'image' | 'video' | 'color' | 'imageText';
   backgroundImage?: ImageWithAlt;
   backgroundVideo?: Reference;
   backgroundColor?: ColorSelectorValue;
@@ -92,6 +93,12 @@ export default {
               of: [configureBlockContent({ variant: 'title' })],
             },
             {
+              name: 'ingress',
+              title: 'Ingress',
+              type: 'array',
+              of: [configureBlockContent({ variant: 'simpleBlock' })],
+            },
+            {
               name: 'titleVerticalAlignment',
               title: 'Title vertical alignment',
               type: 'string',
@@ -122,6 +129,7 @@ export default {
                   { title: 'Image', value: 'image' },
                   { title: 'Video', value: 'video' },
                   { title: 'Color', value: 'color' },
+                  { title: '50/50 image/text', value: 'imageText' },
                 ],
                 layout: 'radio',
               },
@@ -133,12 +141,14 @@ export default {
               type: 'image',
               fieldset: 'background',
               hidden: ({ parent }: { parent?: StatCalloutItem }) =>
-                (parent?.backgroundType ??
-                  (parent?.backgroundVideo
-                    ? 'video'
-                    : parent?.backgroundImage
-                      ? 'image'
-                      : 'color')) !== 'image',
+                !['image', 'imageText'].includes(
+                  parent?.backgroundType ??
+                    (parent?.backgroundVideo
+                      ? 'video'
+                      : parent?.backgroundImage
+                        ? 'image'
+                        : 'color'),
+                ),
               options: {
                 hotspot: true,
               },
@@ -167,12 +177,14 @@ export default {
               fieldset: 'background',
               description: 'Select a background color for the callout.',
               hidden: ({ parent }: { parent?: StatCalloutItem }) =>
-                (parent?.backgroundType ??
-                  (parent?.backgroundVideo
-                    ? 'video'
-                    : parent?.backgroundImage
-                      ? 'image'
-                      : 'color')) !== 'color',
+                !['color', 'imageText'].includes(
+                  parent?.backgroundType ??
+                    (parent?.backgroundVideo
+                      ? 'video'
+                      : parent?.backgroundImage
+                        ? 'image'
+                        : 'color'),
+                ),
             },
             {
               name: 'icon',
