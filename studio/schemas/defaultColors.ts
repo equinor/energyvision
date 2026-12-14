@@ -1,33 +1,33 @@
 //Keep these colors in sync with correspondent tailwind config colors
 export type Color = {
-  title: string
-  key: string
-  dark?: boolean
-  value: string
-  onlyTextColor?: boolean
-}
+  title: string;
+  key: string;
+  dark?: boolean;
+  value: string;
+  onlyTextColor?: boolean;
+};
 
 export const getDefaultColorByTitle = (title: string) => {
-  const color = defaultColors.find(color => color.title === title)
+  const color = defaultColors.find((color) => color.title === title);
   if (!color) {
-    console.log(`Color with title "${title}" not found in default colors.`)
+    console.log(`Color with title "${title}" not found in default colors.`);
   }
-  return color
-}
+  return color;
+};
 export const getDefaultColorByValue = (value: string) => {
-  const color = defaultColors.find(color => color.value === value)
+  const color = defaultColors.find((color) => color.value === value);
   if (!color) {
-    console.log(`Color with value "${value}" not found in default colors.`)
+    console.log(`Color with value "${value}" not found in default colors.`);
   }
-  return color
-}
+  return color;
+};
 export const getDefaultColorByKey = (key: string) => {
-  const color = defaultColors.find(color => color.key === key)
+  const color = defaultColors.find((color) => color.key === key);
   if (!color) {
-    console.log(`Color with key "${key}" not found in default colors.`)
+    console.log(`Color with key "${key}" not found in default colors.`);
   }
-  return color
-}
+  return color;
+};
 
 export const defaultColors: Color[] = [
   //0
@@ -153,7 +153,7 @@ export const defaultColors: Color[] = [
   { title: 'Light blue', value: '#F2F9FC', key: 'blue-20', dark: false },
   //22
   { title: 'Light gray', value: '#F8F8F8', key: 'gray-20', dark: false },
-]
+];
 
 export const defaultBackgroundColors: Color[] = [
   //0
@@ -172,4 +172,6 @@ export const defaultBackgroundColors: Color[] = [
   defaultColors[6],
   //7
   defaultColors[7],
-]
+  //22 - Light gray
+  defaultColors[22],
+];
