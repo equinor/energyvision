@@ -23,7 +23,7 @@ jobs:
         id: registry-token
         uses: actions/create-github-app-token@v3
         with:
-          client-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
           owner: Equinor
           repositories: energyvision
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
@@ -87,7 +87,7 @@ jobs:
       - name: Checkout internal as GitHub App 🛎️
         uses: ./.github/workflows/checkout-internal
         with:
-          client-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
       - name: Write to console 🗒️
         shell: bash
@@ -96,7 +96,7 @@ jobs:
           python3 -m venv venv
           source venv/bin/activate
           python -m pip install ruamel.yaml
-          python ci/upgradeEnvironment.py web ${{ github.event.inputs.image-sha }} ${{ secrets.ENV }}
+          python ci/upgradeEnvironment.py web ${{ github.event.inputs.image-sha }} ${{ vars.ENV }}
           git remote set-url origin https://github.com/equinor/energyvision-internal.git
           if [[ `git status --porcelain` ]]
           then
@@ -134,7 +134,7 @@ jobs:
       - run: rx create job deploy
           --context platform2
           -a equinor-web-sites
-          -e ${{ secrets.ENV }}
+          -e ${{ vars.ENV }}
           -f
         shell: bash
 

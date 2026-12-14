@@ -34,7 +34,7 @@ jobs:
         id: fotoware-token
         uses: actions/create-github-app-token@v3
         with:
-          client-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
           owner: Equinor
           repositories: energyvision-fotoware-redirect
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}

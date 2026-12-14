@@ -34,7 +34,7 @@ jobs:
       - name: Checkout internal as GitHub App 🛎️
         uses: ./.github/workflows/checkout-internal
         with:
-          client-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
           permission-contents: read
       # Do the actual deployment
