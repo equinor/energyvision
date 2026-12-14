@@ -141,14 +141,14 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
             {item.ingress && item.ingress.length > 0 && (
               <Blocks
                 value={item.ingress}
-                variant="body"
+                variant="ingress"
                 className={twMerge(
                   item.title && 'mt-2',
                   isImageText &&
-                    'text-start **:text-xs [&_ul]:my-0 [&_ul]:pl-2 [&_ul_li:not(:first-child)]:mt-1 [&_ul_li:not(:last-child)]:mb-1 [&_ul_p]:my-0',
+                    'text-start **:text-sm [&_ul]:my-0 [&_ul]:pl-2 [&_ul_li:not(:first-child)]:mt-1 [&_ul_li:not(:last-child)]:mb-1 [&_ul_p]:my-0',
                 )}
                 blockClassName={twMerge(
-                  isImageText ? 'text-start text-xs' : 'text-center',
+                  isImageText ? 'text-start text-sm' : 'text-center',
                   icon && !item.useWhite && 'text-slate-80 dark:text-slate-80',
                 )}
               />
