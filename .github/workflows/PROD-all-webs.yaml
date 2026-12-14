@@ -19,7 +19,7 @@ jobs:
       - name: Checkout internal as GitHub App 🛎️
         uses: ./.github/workflows/checkout-internal
         with:
-          client-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
       - name: Promote preprod tag to prod 
         if: github.ref == 'refs/heads/main'
@@ -67,7 +67,7 @@ jobs:
       - run: rx create job deploy
           --context platform2
           -a equinor-web-sites
-          -e ${{ secrets.ENV }}
+          -e ${{ vars.ENV }}
           -f
         shell: bash
 
@@ -90,7 +90,7 @@ jobs:
       - name: Checkout internal as GitHub App 🛎️
         uses: ./.github/workflows/checkout-internal
         with:
-          client-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
       - name: Setup Node.js
         uses: actions/setup-node@v7
