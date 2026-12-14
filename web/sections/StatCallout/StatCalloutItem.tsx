@@ -40,6 +40,12 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
       : aspectRatio === '1:1'
         ? 'aspect-square'
         : 'aspect-8/11';
+  const imageAspectClassName =
+    aspectRatio === '16:9'
+      ? 'aspect-[40/9]'
+      : aspectRatio === '1:1'
+        ? 'aspect-[5/2]'
+        : 'aspect-[20/11]';
   const cardColor = item.backgroundColor?.backgroundUtility
     ? colorKeyToUtilityMap[item.backgroundColor.backgroundUtility]
     : undefined;
@@ -64,10 +70,13 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
   );
 
   return (
-    <figure>
+    <figure className="flex h-full w-full min-w-0 flex-col">
       <div
         className={twMerge(
-          `relative ${aspectClassName} overflow-hidden rounded-card`,
+          'relative w-full min-w-0 flex-1 overflow-hidden rounded-card',
+          isImageText
+            ? 'grid grid-cols-1 grid-rows-[2fr_3fr]'
+            : aspectClassName,
           cardColor?.background ?? 'bg-gray-20',
           (item.useWhite || cardColor?.dark) && 'dark',
         )}
@@ -75,26 +84,45 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
         {backgroundVideoSrc && (
           <StatCalloutBackgroundVideo src={backgroundVideoSrc} />
         )}
-        {cardHasImage && (
+        {isImageText && (
+          <div
+            className={twMerge(
+              'relative w-full min-w-0 self-stretch',
+              imageAspectClassName,
+            )}
+          >
+            {cardHasImage && (
+              <Image
+                image={item.backgroundImage}
+                fill
+                grid="xs"
+                aspectRatio="original"
+                className="absolute inset-0"
+                imageClassName="object-cover"
+              />
+            )}
+          </div>
+        )}
+        {!isImageText && cardHasImage && (
           <Image
             image={item.backgroundImage}
             fill
             grid="xs"
-            aspectRatio={isImageText ? 'original' : aspectRatio}
-            className={twMerge('absolute inset-0', isImageText && 'h-1/2')}
+            aspectRatio={aspectRatio}
+            className="absolute inset-0"
             imageClassName="object-cover"
           />
         )}
         <div
           className={twMerge(
-            'absolute inset-0 flex flex-col gap-6 px-6 py-8',
-            isImageText && 'top-1/2 py-4',
+            'flex min-w-0 flex-col gap-6 px-6',
+            isImageText ? 'relative pt-4 pb-6' : 'absolute inset-0 py-8',
           )}
         >
           {alignment === 'justify-end' && icon}
           <div
             className={twMerge(
-              `flex flex-col ${alignment}`,
+              `flex min-w-0 flex-col ${alignment}`,
               icon ? 'shrink-0' : 'flex-1',
             )}
           >
