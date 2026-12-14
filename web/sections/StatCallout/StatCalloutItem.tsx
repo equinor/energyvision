@@ -13,8 +13,10 @@ export type StatCalloutItemData = {
   id: string;
   aspectRatio?: '16:9' | '1:1' | '8:11';
   title?: PortableTextBlock[];
+  ingress?: PortableTextBlock[];
   caption?: PortableTextBlock[];
   titleVerticalAlignment?: 'top' | 'center' | 'bottom';
+  backgroundType?: 'image' | 'video' | 'color' | 'imageText';
   backgroundImage?: ImageType;
   backgroundVideo?: { src?: string; title?: string };
   backgroundColor?: { backgroundUtility?: ColorKeys; dark?: boolean };
@@ -29,6 +31,7 @@ const titleAlignment = {
 } as const;
 
 export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
+  const isImageText = item.backgroundType === 'imageText';
   const alignment = titleAlignment[item.titleVerticalAlignment ?? 'center'];
   const aspectRatio = item.aspectRatio ?? '8:11';
   const aspectClassName =
@@ -40,7 +43,7 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
   const cardColor = item.backgroundColor?.backgroundUtility
     ? colorKeyToUtilityMap[item.backgroundColor.backgroundUtility]
     : undefined;
-  const backgroundVideoSrc = item.backgroundVideo?.src;
+  const backgroundVideoSrc = !isImageText && item.backgroundVideo?.src;
   const cardHasImage =
     !backgroundVideoSrc && Boolean(item.backgroundImage?.asset);
   const icon = item.icon?.asset && (
@@ -77,12 +80,17 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
             image={item.backgroundImage}
             fill
             grid="xs"
-            aspectRatio={aspectRatio}
-            className="absolute inset-0"
+            aspectRatio={isImageText ? 'original' : aspectRatio}
+            className={twMerge('absolute inset-0', isImageText && 'h-1/2')}
             imageClassName="object-cover"
           />
         )}
-        <div className="absolute inset-0 flex flex-col gap-6 px-6 py-8">
+        <div
+          className={twMerge(
+            'absolute inset-0 flex flex-col gap-6 px-6 py-8',
+            isImageText && 'top-1/2 py-4',
+          )}
+        >
           {alignment === 'justify-end' && icon}
           <div
             className={twMerge(
@@ -93,10 +101,26 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
             {item.title && (
               <Blocks
                 value={item.title}
-                group="paragraph"
-                variant="simple"
+                as={isImageText ? 'p' : undefined}
+                group={isImageText ? 'heading' : 'paragraph'}
+                variant={isImageText ? 'h5' : 'simple'}
                 blockClassName={twMerge(
-                  'text-center text-md',
+                  isImageText ? 'text-start' : 'text-center text-md',
+                  icon && !item.useWhite && 'text-slate-80 dark:text-slate-80',
+                )}
+              />
+            )}
+            {item.ingress && item.ingress.length > 0 && (
+              <Blocks
+                value={item.ingress}
+                variant="body"
+                className={twMerge(
+                  item.title && 'mt-2',
+                  isImageText &&
+                    'text-start **:text-xs [&_ul]:my-0 [&_ul]:pl-2 [&_ul_li:not(:first-child)]:mt-1 [&_ul_li:not(:last-child)]:mb-1 [&_ul_p]:my-0',
+                )}
+                blockClassName={twMerge(
+                  isImageText ? 'text-start text-xs' : 'text-center',
                   icon && !item.useWhite && 'text-slate-80 dark:text-slate-80',
                 )}
               />
