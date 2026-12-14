@@ -25,7 +25,6 @@ jobs:
             energyvision-internal
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
           permission-contents: read
-          permission-organization-packages: write
           
 
       - name: Checkout internal 🛎️
