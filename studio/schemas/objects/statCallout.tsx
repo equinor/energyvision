@@ -3,13 +3,15 @@ import blocksToText from '../../helpers/blocksToText';
 import type { ColorSelectorValue } from '../components/ColorSelector';
 import { StatCalloutBackgroundTypeInput } from '../components/StatCalloutBackgroundTypeInput';
 import { configureBlockContent } from '../editors';
+import { validateCharCounterEditor } from '../validations/validateCharCounterEditor';
 import type { ImageWithAlt } from './imageWithAlt';
 
 type StatCalloutItem = {
   title?: PortableTextBlock[];
+  ingress?: PortableTextBlock[];
   caption?: PortableTextBlock[];
   titleVerticalAlignment?: 'top' | 'center' | 'bottom';
-  backgroundType?: 'image' | 'video' | 'color';
+  backgroundType?: 'image' | 'video' | 'color' | 'imageText';
   backgroundImage?: ImageWithAlt;
   backgroundVideo?: Reference;
   backgroundColor?: ColorSelectorValue;
@@ -92,6 +94,17 @@ export default {
               of: [configureBlockContent({ variant: 'title' })],
             },
             {
+              name: 'ingress',
+              title: 'Ingress',
+              type: 'array',
+              of: [configureBlockContent({ variant: 'simpleBlock' })],
+              options: { maxLength: 300 },
+              validation: (rule: Rule) =>
+                rule.custom((value: PortableTextBlock[]) =>
+                  validateCharCounterEditor(value, 300, true),
+                ),
+            },
+            {
               name: 'titleVerticalAlignment',
               title: 'Title vertical alignment',
               type: 'string',
@@ -122,6 +135,7 @@ export default {
                   { title: 'Image', value: 'image' },
                   { title: 'Video', value: 'video' },
                   { title: 'Color', value: 'color' },
+                  { title: '50/50 image/text', value: 'imageText' },
                 ],
                 layout: 'radio',
               },
@@ -133,12 +147,14 @@ export default {
               type: 'image',
               fieldset: 'background',
               hidden: ({ parent }: { parent?: StatCalloutItem }) =>
-                (parent?.backgroundType ??
-                  (parent?.backgroundVideo
-                    ? 'video'
-                    : parent?.backgroundImage
-                      ? 'image'
-                      : 'color')) !== 'image',
+                !['image', 'imageText'].includes(
+                  parent?.backgroundType ??
+                    (parent?.backgroundVideo
+                      ? 'video'
+                      : parent?.backgroundImage
+                        ? 'image'
+                        : 'color'),
+                ),
               options: {
                 hotspot: true,
               },
@@ -167,17 +183,21 @@ export default {
               fieldset: 'background',
               description: 'Select a background color for the callout.',
               hidden: ({ parent }: { parent?: StatCalloutItem }) =>
-                (parent?.backgroundType ??
-                  (parent?.backgroundVideo
-                    ? 'video'
-                    : parent?.backgroundImage
-                      ? 'image'
-                      : 'color')) !== 'color',
+                !['color', 'imageText'].includes(
+                  parent?.backgroundType ??
+                    (parent?.backgroundVideo
+                      ? 'video'
+                      : parent?.backgroundImage
+                        ? 'image'
+                        : 'color'),
+                ),
             },
             {
               name: 'icon',
               title: 'Icon',
               type: 'imageWithAlt',
+              hidden: ({ parent }: { parent?: StatCalloutItem }) =>
+                parent?.backgroundType === 'imageText',
               description:
                 'Black default. Other color is ignored, use option below for white. If present, it will be displayed opposite title',
             },
@@ -187,6 +207,8 @@ export default {
                 'Use white text because dark background. Applies to title and icon, if set',
               type: 'boolean',
               initialValue: false,
+              hidden: ({ parent }: { parent?: StatCalloutItem }) =>
+                parent?.backgroundType === 'imageText',
             },
           ],
           preview: {
