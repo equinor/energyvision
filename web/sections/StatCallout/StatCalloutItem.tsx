@@ -32,7 +32,9 @@ const titleAlignment = {
 
 export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
   const isImageText = item.backgroundType === 'imageText';
-  const alignment = titleAlignment[item.titleVerticalAlignment ?? 'center'];
+  const alignment = isImageText
+    ? titleAlignment.top
+    : titleAlignment[item.titleVerticalAlignment ?? 'center'];
   const aspectRatio = item.aspectRatio ?? '8:11';
   const aspectClassName =
     aspectRatio === '16:9'
