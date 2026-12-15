@@ -4,12 +4,14 @@ export const embeddedVideoListFields = /* groq */ `
   title,
   hideTitle,
   ingress,
+  layoutType,
   cookiePolicy,
   gridColumns,
   items[] {
     "id": _key,
     title,
     videoId,
+    orientation,
     highlighted,
   },
 `;

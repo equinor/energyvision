@@ -1,7 +1,10 @@
 import { play_circle } from '@equinor/eds-icons';
+import { BiGridHorizontal } from 'react-icons/bi';
+import { PiArrowsOutLineHorizontalDuotone } from 'react-icons/pi';
 import type { PortableTextBlock, Rule } from 'sanity';
 import blocksToText from '../../helpers/blocksToText';
 import { EdsIcon } from '../../icons';
+import { SubscriptionTypeInput } from '../components/SubscriptionTypeInput';
 import { configureBlockContent } from '../editors';
 import { validateCharCounterEditor } from '../validations/validateCharCounterEditor';
 import { gridColumns } from './commonFields/commonFields';
@@ -39,7 +42,32 @@ export default {
         ),
     },
     cookiePolicy(),
-    gridColumns(),
+    {
+      name: 'layoutType',
+      type: 'string',
+      title: 'Layout',
+      options: {
+        layout: 'radio',
+        list: [
+          { title: 'Grid', value: 'grid', icon: BiGridHorizontal },
+          {
+            title: 'Horizontal scroll',
+            value: 'horizontalScroll',
+            icon: PiArrowsOutLineHorizontalDuotone,
+          },
+        ],
+      },
+      initialValue: 'grid',
+      validation: (Rule: Rule) => Rule.required(),
+    },
+    {
+      ...gridColumns({
+        description:
+          'Select the number of grid columns, or leave it unset to center videos automatically, with up to 3 per row on large screens. Mobile uses 1 column.',
+      }),
+      initialValue: undefined,
+      components: { input: SubscriptionTypeInput },
+    },
     {
       type: 'array',
       name: 'items',
@@ -56,6 +84,19 @@ export default {
               title: 'Embed URL',
               description:
                 'Paste the full embed URL (YouTube or Vimeo iframe src).',
+            },
+            {
+              name: 'orientation',
+              type: 'string',
+              title: 'Orientation',
+              options: {
+                layout: 'radio',
+                list: [
+                  { title: 'Landscape', value: 'landscape' },
+                  { title: 'Portrait', value: 'portrait' },
+                ],
+              },
+              initialValue: 'landscape',
             },
             {
               name: 'highlighted',

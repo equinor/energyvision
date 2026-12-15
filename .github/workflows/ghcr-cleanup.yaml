@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: '0 0 * * 0' # every sunday at midnight
 
+permissions: {}
+
 jobs:
   clean-ghcr:
     name: Delete old unused container images
@@ -15,15 +17,14 @@ jobs:
     steps:
       - name: Generate a token
         id: generate-token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ secrets.GH_APP_ID }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
           owner: ${{ github.repository_owner }}
           repositories: |
             energyvision-internal
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
           permission-contents: read
-          permission-organization-packages: write
           
 
       - name: Checkout internal 🛎️
@@ -51,7 +52,6 @@ jobs:
           cut-off: 1w
           keep-n-most-recent: 5
           image-tags: ${{ env.TAGS_TO_KEEP }}, !*-latest
-          dry-run: true
           rust-log: container_retention_policy=debug,hyper_util=info
 
       - name: log-errors-to-slack 📄

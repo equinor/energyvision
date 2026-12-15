@@ -180,7 +180,7 @@ export const Promotion = forwardRef<HTMLAnchorElement, PromotionProps>(
         )}
         <div
           className={twMerge(
-            `relative flex h-full w-full flex-col`,
+            `relative flex h-full w-full flex-col transition-colors group-hover/link:bg-black-100/[2.5%] group-focus-visible/link:bg-black-100/[2.5%] motion-reduce:transition-none`,
             type === 'extended' && 'items-start',
             type === 'compact' && 'min-h-25 items-center',
           )}
@@ -231,12 +231,8 @@ export const Promotion = forwardRef<HTMLAnchorElement, PromotionProps>(
                 </Typography>
               )}
               {updatedDateTime && (
-                <Typography className="my-0 pt-1.5 font-medium text-xs">
+                <Typography className="my-0 pt-1.5 font-medium text-[clamp(0.76375rem,calc(0.235vw_+_0.71rem),0.99rem)]">
                   <strong className="font-semibold">
-                    <span
-                      aria-hidden="true"
-                      className="-ms-4 me-2 inline-block size-2 rounded-full bg-energy-red-100 align-middle"
-                    />
                     {`${updatedLabel}: ${updatedDateTime}`}
                   </strong>
                 </Typography>

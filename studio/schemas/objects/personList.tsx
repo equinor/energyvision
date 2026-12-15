@@ -3,7 +3,7 @@ import type { PortableTextBlock, Rule } from 'sanity';
 import blocksToText from '../../helpers/blocksToText';
 import { filterByLang } from '../../helpers/referenceFilters';
 import { configureBlockContent } from '../editors';
-import { theme } from './commonFields/commonFields';
+import { gridColumns, theme } from './commonFields/commonFields';
 
 export default {
   name: 'personList',
@@ -91,6 +91,10 @@ export default {
               : 'Only one person can be highlighted';
           }),
     },
+    gridColumns({
+      fieldset: 'design',
+      description: 'Maximum number of people per row on large screens.',
+    }),
     theme,
   ],
   preview: {

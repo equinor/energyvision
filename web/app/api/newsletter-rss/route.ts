@@ -1,8 +1,7 @@
-import { tz } from '@date-fns/tz';
-import { format } from 'date-fns';
 import { enGB, nb } from 'date-fns/locale';
 import { NextResponse } from 'next/server';
 import { toPlainText } from 'next-sanity';
+import { formatInTimeZone } from '@/lib/helpers/timeZone';
 import { noCdnClient as client } from '@/sanity/lib/client';
 import { urlForImage } from '@/sanity/lib/utils';
 import {
@@ -85,13 +84,17 @@ const generateRssFeed = async (locale: 'en-GB' | 'nb-NO') => {
             .formatToParts(date)
             .find((p) => p.type === 'timeZoneName')?.value ?? '';
 
-        return `${format(date, dateFormat, {
-          in: tz('Europe/Oslo'),
-          locale: article.lang === 'nb-NO' ? nb : enGB,
-        })} (${tzName})`;
+        return `${formatInTimeZone(
+          date,
+          dateFormat,
+          'Europe/Oslo',
+          article.lang === 'nb-NO' ? nb : enGB,
+        )} (${tzName})`;
       };
 
-      const formattedArticleDate = formatArticleDate(article.articleDisplayDate);
+      const formattedArticleDate = formatArticleDate(
+        article.articleDisplayDate,
+      );
       const updateDate = article.updateStatementDatetime || article.updatedAt;
 
       const categoryTag = (

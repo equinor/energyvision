@@ -16,7 +16,7 @@ export const validateCharCounterEditor = (
   if (!hasText && !allowZeroLength) return 'Required';
 
   if (plainText.length > charLimit) {
-    return `The introduction should be no longer than ${charLimit} characters. Currently ${plainText.length} characters long.`;
+    return `Content should not be longer than ${charLimit} characters. Currently ${plainText.length} characters long.`;
   }
 
   return true;

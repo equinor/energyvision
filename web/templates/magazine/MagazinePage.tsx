@@ -130,7 +130,7 @@ const MagazinePage = ({
     background:
       hero.type !== HeroTypes.DEFAULT
         ? //@ts-ignore
-          content?.[0]?.designOptions.background
+          content?.[0]?.designOptions?.background
         : hero?.background,
     heroType: hero?.type,
     heroHasBreadcrumbs: false,

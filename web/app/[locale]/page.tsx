@@ -53,6 +53,8 @@ async function MetadataConnection() {
 // Layer 1: branches on draft mode without awaiting any other dynamic API,
 // so the published route still prerenders into the static shell.
 // The locale comes from the route params (prerender-safe) rather than getLocale().
+// Do not put a loading.tsx or any other boundary with a fallback around the published content:
+// crawlers that don't run JavaScript then get the skeleton in place and the content in hidden streamed segments.
 export default async function Home({
   params,
   searchParams,
@@ -61,6 +63,10 @@ export default async function Home({
     draftMode(),
     params,
   ]);
+  // Requests that skip the proxy, e.g. /missing-image.png, end up here with the file name as locale.
+  // Reject them before entering the cached boundary so they never query Sanity or create cache tags.
+  if (!getValidLanguagesLocales().includes(locale)) notFound();
+
   if (!isDraftMode) {
     return (
       <>

@@ -64,8 +64,10 @@ _type == "keyNumbers" =>{
     "items": items[]{
       "id": _key,
       title[]{..., ${markDefs}},
+      ingress[]{..., ${markDefs}},
       caption[]{..., ${markDefs}},
       titleVerticalAlignment,
+      backgroundType,
       "backgroundImage": backgroundImage{
         ...,
         "extension": asset->extension
@@ -615,6 +617,7 @@ _type == "keyNumbers" =>{
   _type == "personList" => {
     "type": _type,
     "id": _key,
+    gridColumns,
     title[]{
       ...,
       ${markDefs},

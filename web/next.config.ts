@@ -10,10 +10,32 @@ import path from 'node:path';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { crawlableDomains } from './lib/helpers/domainHelpers';
 //import { getAllRedirects } from './sanity/interface/redirects'
 import securityHeaders from './securityHeaders';
 
 const withNextIntl = createNextIntlPlugin();
+
+// AI crawlers read the HTML without running JavaScript, so they need the metadata in <head>
+// instead of streamed into <body>, like the bots Next.js already treats this way.
+const AI_CRAWLER_USER_AGENTS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'PerplexityBot',
+];
+
+// Setting htmlLimitedBots replaces the default list of Next.js instead of extending it, and Next.js
+// has no public export of that list. This is a copy of the default in Next.js 16.4.5, from
+// packages/next/src/shared/lib/router/utils/html-bots.ts. Compare it with that file when upgrading Next.js.
+const NEXT_DEFAULT_HTML_LIMITED_BOTS =
+  /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i;
+
+const htmlLimitedBots = new RegExp(
+  `${NEXT_DEFAULT_HTML_LIMITED_BOTS.source}|${AI_CRAWLER_USER_AGENTS.join('|')}`,
+  'i',
+);
 
 const useRedisCache =
   process.env.NEXT_PUBLIC_SANITY_DATASET === 'global' &&
@@ -51,6 +73,7 @@ const nextConfig: NextConfig = withNextIntl({
   cacheComponents: true,
   partialPrefetching: true,
   agentRules: false,
+  htmlLimitedBots,
   transpilePackages: [
     'require-in-the-middle',
     'import-in-the-middle',
@@ -111,6 +134,22 @@ const nextConfig: NextConfig = withNextIntl({
       {
         source: '/:path*',
         headers: securityHeaders,
+      },
+      {
+        // Keep every host other than the sites' own www domains out of search engines.
+        // Pages already get a robots meta tag from the layout, this also covers files, feeds and redirects.
+        source: '/:path*',
+        missing: crawlableDomains.map((domain) => ({
+          type: 'host' as const,
+          // The value is matched as a regular expression
+          value: domain.replaceAll('.', '\\.'),
+        })),
+        headers: [
+          {
+            key: 'X-Robots-Tag',
+            value: 'noindex',
+          },
+        ],
       },
       {
         source: '/fonts/(.*)',

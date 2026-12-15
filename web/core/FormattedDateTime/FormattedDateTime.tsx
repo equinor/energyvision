@@ -1,11 +1,11 @@
 'use client';
-import { tz } from '@date-fns/tz';
 import { Icon } from '@equinor/eds-core-react';
 import { calendar, time } from '@equinor/eds-icons';
 import { format } from 'date-fns';
 import { type DateTimeFormatOptions, useLocale } from 'next-intl';
 import { forwardRef, type HTMLAttributes, useEffect, useState } from 'react';
 import { getDateFnsLocale } from '@/lib/helpers/dateUtilities';
+import { formatInTimeZone } from '@/lib/helpers/timeZone';
 import { twMerge } from '@/lib/twMerge/twMerge';
 
 export const DateIcon = (): JSX.Element => (
@@ -136,10 +136,12 @@ const FormattedDateTime = forwardRef<HTMLDivElement, FormattedDateTimeProps>(
       : 'Europe/Oslo';
     const timezoneName = getTimezoneName(date, locale, browserTimeZone);
 
-    const formattedDate = `${format(date, dateFormat, {
-      in: tz(browserTimeZone),
-      locale: getDateFnsLocale(locale),
-    })}${_showTimezone ? `${noTimeZoneParanthesis ? ' ' : ' ('}${timezoneName}${noTimeZoneParanthesis ? '' : ')'}` : ''}`;
+    const formattedDate = `${formatInTimeZone(
+      date,
+      dateFormat,
+      browserTimeZone,
+      getDateFnsLocale(locale),
+    )}${_showTimezone ? `${noTimeZoneParanthesis ? ' ' : ' ('}${timezoneName}${noTimeZoneParanthesis ? '' : ')'}` : ''}`;
 
     return (
       <div

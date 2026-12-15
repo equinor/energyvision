@@ -122,7 +122,7 @@ export const ModalPromotion = forwardRef<HTMLDivElement, ModalPromotionProps>(
             onClick={handleOpenModal}
             aria-haspopup="dialog"
             aria-expanded={isModalOpen}
-            className="group/btn relative flex w-full cursor-pointer flex-col items-start text-start focus-visible:outline-none"
+            className="group/btn relative flex w-full cursor-pointer flex-col items-start text-start transition-colors hover:bg-black-100/[2.5%] focus-visible:bg-black-100/[2.5%] focus-visible:outline-none motion-reduce:transition-none"
           >
             <div className="flex w-full grow flex-col items-start justify-start ps-10 pe-10 pt-6 pb-12">
               <div className="flex h-fit flex-col justify-start">

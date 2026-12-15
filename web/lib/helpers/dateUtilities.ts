@@ -1,6 +1,3 @@
-import { tz } from '@date-fns/tz';
-import { TZDate } from '@date-fns/tz/date';
-import { format } from 'date-fns';
 import {
   cy,
   de,
@@ -14,6 +11,7 @@ import {
   ptBR,
 } from 'date-fns/locale';
 import type { EventDate } from '@/templates/event/Event';
+import { formatInTimeZone, wallClockToDate } from './timeZone';
 
 const NORWEGIAN_TIME_ZONE = 'Europe/Oslo';
 
@@ -63,10 +61,12 @@ export const formatDateTimeInNorwegianTime = (
       .formatToParts(date)
       .find((part) => part.type === 'timeZoneName')?.value ?? '';
 
-  return `${format(date, 'PP p', {
-    in: tz(NORWEGIAN_TIME_ZONE),
-    locale: getDateFnsLocale(locale),
-  })} ${timeZoneName}`.trim();
+  return `${formatInTimeZone(
+    date,
+    'PP p',
+    NORWEGIAN_TIME_ZONE,
+    getDateFnsLocale(locale),
+  )} ${timeZoneName}`.trim();
 };
 
 const parseDateParts = (date: string) => {
@@ -148,51 +148,20 @@ export const getEventDates = (eventDate: EventDate | undefined) => {
     const parsedStartTime = parseTimeParts(startTime);
     if (!parsedStartTime) return { start, end };
 
-    const { year, month, day } = parsedDate;
-    const {
-      hour: startHour,
-      minute: startMinute,
-      second: startSecond,
-    } = parsedStartTime;
-
-    const startCET = new TZDate(
-      year,
-      month - 1,
-      day,
-      startHour,
-      startMinute,
-      startSecond,
-      0,
-      'Europe/Oslo',
-    );
-
-    // Get browser's timezone string automatically
-    const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const startDateTime = startCET.withTimeZone(browserTimeZone ?? 'UTC');
-    start = startDateTime.toISOString();
+    // Event times are entered as Norwegian time
+    start = wallClockToDate(
+      { ...parsedDate, ...parsedStartTime },
+      NORWEGIAN_TIME_ZONE,
+    ).toISOString();
 
     if (endTime) {
       const parsedEndTime = parseTimeParts(endTime);
       if (!parsedEndTime) return { start, end };
 
-      const {
-        hour: endHour,
-        minute: endMinute,
-        second: endSecond,
-      } = parsedEndTime;
-
-      const endCET = new TZDate(
-        year,
-        month - 1,
-        day,
-        endHour,
-        endMinute,
-        endSecond,
-        0,
-        'Europe/Oslo',
-      );
-      const endDateTime = endCET.withTimeZone(browserTimeZone ?? 'UTC');
-      end = endDateTime.toISOString();
+      end = wallClockToDate(
+        { ...parsedDate, ...parsedEndTime },
+        NORWEGIAN_TIME_ZONE,
+      ).toISOString();
     }
   }
   return { start, end };
