@@ -52,7 +52,7 @@ const SAME_SLUG = [...GLOBAL_DEV, 'japan'];
 const CAMPAIGN = [...GLOBAL_PROD, ...GLOBAL_DEV];
 
 const PEOPLE = [...GLOBAL_PROD, ...GLOBAL_DEV];
-const ADVANCED_HIGHLIGHTER = ['stemgapet', 'global-development'];
+const ADVANCED_HIGHLIGHTER = ['stemgapet', 'global-development', 'sponsorship'];
 const UPDATE_STATEMENT_NEWS_FEATURE = [...GLOBAL_PROD, ...GLOBAL_DEV];
 
 /**

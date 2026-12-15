@@ -57,7 +57,7 @@ export const StatCallout = ({
     <li
       key={item.id}
       className={twMerge(
-        'w-full',
+        'flex w-full min-w-0',
         hasMoreThanTwoItems
           ? 'max-w-[25rem]'
           : items.length === 1
@@ -103,7 +103,7 @@ export const StatCallout = ({
               <CarouselItem
                 key={item.id}
                 index={index}
-                className="w-[min(25rem,calc(100vw-3rem))] max-w-[25rem] grow-0 first:pl-0 last:pr-0"
+                className="flex w-[min(25rem,calc(100vw-3rem))] min-w-0 max-w-[25rem] grow-0 first:pl-0 last:pr-0"
               >
                 <StatCalloutItem item={item} />
               </CarouselItem>
@@ -112,7 +112,7 @@ export const StatCallout = ({
         ) : (
           <ul
             className={twMerge(
-              'grid w-full grid-cols-1 gap-x-[34px] gap-y-6 px-layout-sm sm:grid-cols-2',
+              'grid w-full auto-rows-fr grid-cols-1 gap-x-[34px] gap-y-6 px-layout-sm sm:grid-cols-2',
               hasMoreThanTwoItems && 'lg:grid-cols-3',
               items.length === 2 && 'lg:px-layout-md',
               title && !hideTitle && 'mt-6',
