@@ -73,7 +73,7 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
     <figure className="flex h-full w-full min-w-0 flex-col">
       <div
         className={twMerge(
-          'relative w-full min-w-0 flex-1 overflow-hidden rounded-card',
+          'relative w-full min-w-0 flex-none overflow-hidden rounded-card',
           isImageText
             ? 'grid grid-cols-1 grid-rows-[2fr_3fr]'
             : aspectClassName,
