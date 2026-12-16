@@ -1,7 +1,7 @@
 import { useToast } from '@sanity/ui/toast';
 import { useMemo, useRef, useState } from 'react';
 import { useObservable } from 'react-rx';
-import { catchError, map, of } from 'rxjs';
+import { catchError, defer, endWith, map, of, repeat } from 'rxjs';
 import {
   type DocumentActionComponent,
   useClient,
@@ -11,6 +11,7 @@ import {
 const ACTIONS_API_VERSION = '2025-02-19';
 const FIRST_PUBLISHED_AT_FIELD_NAME = 'firstPublishedAt';
 const LAST_MODIFIED_AT_FIELD_NAME = 'lastModifiedAt';
+const VALIDATION_RETRY_DELAY_MS = 3000;
 
 type SetAndPublishActionProps = Parameters<DocumentActionComponent>[0] & {
   originalAction: DocumentActionComponent;
@@ -30,19 +31,21 @@ function SetAndPublishAction(
   const validationTargetId = props.draft?._id ?? props.id;
   const validation$ = useMemo(
     () =>
-      documentStore.pair
-        .validation(validationTargetId, props.type, true, {
+      defer(() =>
+        documentStore.pair.validation(validationTargetId, props.type, true, {
           listener: 'document',
-        })
-        .pipe(
-          map((status) => ({
-            status: 'ready' as const,
-            isValidating: status.isValidating,
-            hasErrors: status.validation.some((item) => item.level === 'error'),
-            revision: status.revision,
-          })),
-          catchError(() => of({ status: 'error' as const })),
-        ),
+        }),
+      ).pipe(
+        map((status) => ({
+          status: 'ready' as const,
+          isValidating: status.isValidating,
+          hasErrors: status.validation.some((item) => item.level === 'error'),
+          revision: status.revision,
+        })),
+        endWith({ status: 'error' as const }),
+        catchError(() => of({ status: 'error' as const })),
+        repeat({ delay: VALIDATION_RETRY_DELAY_MS }),
+      ),
     [documentStore, props.type, validationTargetId],
   );
   const validation = useObservable(validation$, undefined);
@@ -69,7 +72,7 @@ function SetAndPublishAction(
     disabled: cannotPublish || dialogOpen || publishing,
     title:
       validation?.status === 'error'
-        ? 'Unable to validate this document'
+        ? 'Unable to validate this document. Retrying...'
         : originalResult.title,
     onHandle: () => setDialogOpen(true),
     dialog:

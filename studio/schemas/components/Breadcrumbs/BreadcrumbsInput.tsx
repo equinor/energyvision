@@ -2,7 +2,7 @@ import { Card, Grid, Stack, Text } from '@sanity/ui';
 import { useEffect, useState } from 'react';
 import type { ObjectInputProps, Reference, SlugValue } from 'sanity';
 import { useClient, useFormValue } from 'sanity';
-import { MemberField } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
+import { MemberField } from '../../../helpers/sanityInternal';
 import { apiVersion } from '../../../sanity.client';
 import { getObjectMemberField } from '../utils/getObjectMemberField';
 import { BreadcrumbsPreview } from './BreadcrumbsPreview';
