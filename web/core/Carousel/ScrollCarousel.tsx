@@ -38,11 +38,16 @@ export function ScrollCarousel(props: CarouselModeProps) {
       setHasOverflow(itemWidth > width);
     };
 
+    window.addEventListener('resize', updateOverflow);
+    updateOverflow();
+
+    if (typeof ResizeObserver === 'undefined') {
+      return () => window.removeEventListener('resize', updateOverflow);
+    }
+
     const observer = new ResizeObserver(updateOverflow);
     observer.observe(slider);
     for (const item of slider.children) observer.observe(item);
-    window.addEventListener('resize', updateOverflow);
-    updateOverflow();
 
     return () => {
       observer.disconnect();

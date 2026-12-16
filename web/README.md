@@ -101,7 +101,8 @@ active slide, while changing the ordered keys resets the carousel. Pass native
 attributes and event handlers to the outer element. Use `controlsClassName` for
 caller-specific padding; shared controls do not add horizontal padding.
 For scroll carousels, `hideControlsWhenNotOverflowing` hides navigation when all
-slides fit, updating as their size or the viewport changes.
+slides fit, updating as their size or the viewport changes. Without
+`ResizeObserver`, it updates on viewport resize only.
 
 Only the image section opts into `autoRotation`. Reduced motion disables it.
 Hover temporarily pauses rotation; entering with focus or navigating manually
