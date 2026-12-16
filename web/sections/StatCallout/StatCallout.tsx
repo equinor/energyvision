@@ -53,11 +53,12 @@ export const StatCallout = ({
 
   if (items.length === 0) return null;
 
+  // Item margins separate rows without adding a gap before captions.
   const cards = itemsWithAspectRatio.map((item) => (
     <li
       key={item.id}
       className={twMerge(
-        'flex w-full min-w-0',
+        'row-span-2 mb-6 grid w-full min-w-0 grid-rows-subgrid gap-y-0',
         hasMoreThanTwoItems
           ? 'max-w-[25rem]'
           : items.length === 1
@@ -96,14 +97,17 @@ export const StatCallout = ({
               'ps-layout-sm',
               title && !hideTitle && 'mt-6',
             )}
-            listClassName="auto-cols-max gap-x-[34px] lg:gap-x-[34px]"
+            listClassName="auto-cols-max auto-rows-[minmax(0,1fr)_auto] gap-x-[34px] gap-y-0 lg:gap-x-[34px]"
             controlsClassName="px-layout-sm"
           >
             {itemsWithAspectRatio.map((item, index) => (
               <CarouselItem
                 key={item.id}
                 index={index}
-                className="flex w-[min(25rem,calc(100vw-3rem))] min-w-0 max-w-[25rem] grow-0 first:pl-0 last:pr-0"
+                className={twMerge(
+                  'row-span-2 grid w-[min(25rem,calc(100vw-3rem))] max-w-[25rem] min-w-0 grow-0 grid-rows-subgrid gap-y-0 first:pl-0 last:pr-0',
+                  aspectRatio === '8:11' && 'min-w-[384px]',
+                )}
               >
                 <StatCalloutItem item={item} />
               </CarouselItem>
@@ -112,7 +116,7 @@ export const StatCallout = ({
         ) : (
           <ul
             className={twMerge(
-              'grid w-full auto-rows-fr grid-cols-1 gap-x-[34px] gap-y-6 px-layout-sm sm:grid-cols-2',
+              'px-layout-sm -mb-6 grid w-full auto-rows-[minmax(0,1fr)_auto] grid-cols-1 gap-x-[34px] gap-y-0 sm:grid-cols-2',
               hasMoreThanTwoItems && 'lg:grid-cols-3',
               items.length === 2 && 'lg:px-layout-md',
               title && !hideTitle && 'mt-6',

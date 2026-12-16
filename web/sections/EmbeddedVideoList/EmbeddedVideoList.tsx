@@ -159,10 +159,11 @@ const EmbeddedVideoList = forwardRef<HTMLDivElement, EmbeddedVideoListProps>(
         {layoutType === 'horizontalScroll' && visibleItems.length > 0 ? (
           <Carousel
             displayMode="scroll"
+            hideControlsWhenNotOverflowing
             hasSectionTitle={!!data.title}
             title={data.title}
             containerClassName="@container ps-layout-sm"
-            listClassName="auto-cols-max"
+            listClassName="auto-cols-max pe-0"
             controlsClassName="px-layout-sm"
           >
             {visibleItems.map((videoItem, videoIndex) => (
@@ -172,7 +173,7 @@ const EmbeddedVideoList = forwardRef<HTMLDivElement, EmbeddedVideoListProps>(
                 className={twMerge(
                   'grow-0 first:pl-0 last:pr-0',
                   videoItem.orientation === 'portrait'
-                    ? 'w-[calc((100cqw_-_7.5rem)/4)]'
+                    ? 'w-[387.5px] min-w-[384px]'
                     : 'w-[85cqw] sm:w-[45cqw] lg:w-[32cqw]',
                 )}
               >

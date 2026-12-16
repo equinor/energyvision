@@ -25,6 +25,8 @@ type CarouselLayoutProps = CarouselModeProps & {
   onPrevious: () => void;
   onNext: () => void;
   rotation?: ReturnType<typeof useAutoRotation>;
+  showControls?: boolean;
+  navigationDisabled?: boolean;
 };
 
 export function CarouselLayout({
@@ -36,7 +38,9 @@ export function CarouselLayout({
   onPrevious,
   onNext,
   rotation,
+  showControls = true,
   itemCount,
+  navigationDisabled = itemCount < 2,
   labelledbyId,
   title,
   sectionTitle,
@@ -157,48 +161,50 @@ export function CarouselLayout({
           )}
         >
           {list}
-          <fieldset
-            className={twMerge(
-              'flex pt-6 pb-2',
-              autoRotation ? 'justify-between' : 'justify-end',
-              single
-                ? 'mx-auto w-single-carousel-card-w-sm md:w-single-carousel-card-w-md lg:w-single-carousel-card-w-lg'
-                : 'w-full',
-              controlsClassName,
-            )}
-          >
-            <legend className="sr-only">{intl('carousel_controls')}</legend>
-            {autoRotation && rotation && (
-              <MediaButton
-                title={rotationLabel}
-                aria-label={rotationLabel}
-                mode={rotation.stopped ? 'play' : 'pause'}
-                onClick={rotation.toggle}
-                onPointerDown={rotation.onPointerDown}
-                onPointerCancel={rotation.onPointerCancel}
-                paused={!rotation.running}
-                useTimer
-                timerKey={state.currentIndex}
-                className="[grid-area:left]"
-              />
-            )}
-            <div className="flex items-center gap-3">
-              <MediaButton
-                title={intl('previous')}
-                aria-controls={itemsId}
-                mode="previous"
-                onClick={onPrevious}
-                disabled={itemCount < 2}
-              />
-              <MediaButton
-                title={intl('next')}
-                aria-controls={itemsId}
-                mode="next"
-                onClick={onNext}
-                disabled={itemCount < 2}
-              />
-            </div>
-          </fieldset>
+          {showControls && (
+            <fieldset
+              className={twMerge(
+                'flex pt-6 pb-2',
+                autoRotation ? 'justify-between' : 'justify-end',
+                single
+                  ? 'mx-auto w-single-carousel-card-w-sm md:w-single-carousel-card-w-md lg:w-single-carousel-card-w-lg'
+                  : 'w-full',
+                controlsClassName,
+              )}
+            >
+              <legend className="sr-only">{intl('carousel_controls')}</legend>
+              {autoRotation && rotation && (
+                <MediaButton
+                  title={rotationLabel}
+                  aria-label={rotationLabel}
+                  mode={rotation.stopped ? 'play' : 'pause'}
+                  onClick={rotation.toggle}
+                  onPointerDown={rotation.onPointerDown}
+                  onPointerCancel={rotation.onPointerCancel}
+                  paused={!rotation.running}
+                  useTimer
+                  timerKey={state.currentIndex}
+                  className="[grid-area:left]"
+                />
+              )}
+              <div className="flex items-center gap-3">
+                <MediaButton
+                  title={intl('previous')}
+                  aria-controls={itemsId}
+                  mode="previous"
+                  onClick={onPrevious}
+                  disabled={navigationDisabled}
+                />
+                <MediaButton
+                  title={intl('next')}
+                  aria-controls={itemsId}
+                  mode="next"
+                  onClick={onNext}
+                  disabled={navigationDisabled}
+                />
+              </div>
+            </fieldset>
+          )}
           {single && (
             <div
               aria-live={rotation?.running ? 'off' : 'polite'}
