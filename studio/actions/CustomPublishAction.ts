@@ -7,6 +7,7 @@ import {
   useClient,
   useDocumentStore,
 } from 'sanity';
+import { useDocumentOperation } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver';
 
 const ACTIONS_API_VERSION = '2025-02-19';
 const FIRST_PUBLISHED_AT_FIELD_NAME = 'firstPublishedAt';

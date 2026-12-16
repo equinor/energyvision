@@ -68,7 +68,10 @@ async function resolvePreviewPath({
       { perspective: 'drafts' },
     );
 
-    return routeSlug ? getLocalizedPath(routeSlug, language) : null;
+    return getLocalizedPath(
+      routeSlug ?? `/preview/${encodeURIComponent(documentId)}`,
+      language,
+    );
   }
 
   if (documentType && DOCUMENT_TYPES_WITH_SLUG.has(documentType) && slug) {
@@ -80,6 +83,10 @@ async function resolvePreviewPath({
 
 export const IframePreview: UserViewComponent = ({ document }) => {
   const client = useClient({ apiVersion: API_VERSION });
+  const displayedDocument =
+    document.draft ??
+    document.published ??
+    (isSanityDocument(document.displayed) ? document.displayed : null);
 
   const resolvePreview = useCallback<UrlResolver>(
     async (previewDocument) => {
@@ -115,10 +122,6 @@ export const IframePreview: UserViewComponent = ({ document }) => {
     }),
     [resolvePreview],
   );
-
-  const displayedDocument = isSanityDocument(document.displayed)
-    ? document.displayed
-    : (document.draft ?? document.published);
 
   if (!displayedDocument) return null;
 
