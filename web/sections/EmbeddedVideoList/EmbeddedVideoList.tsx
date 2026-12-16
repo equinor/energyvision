@@ -173,7 +173,7 @@ const EmbeddedVideoList = forwardRef<HTMLDivElement, EmbeddedVideoListProps>(
                 className={twMerge(
                   'grow-0 first:pl-0 last:pr-0',
                   videoItem.orientation === 'portrait'
-                    ? 'w-[387.5px] min-w-[384px]'
+                    ? 'w-[min(90cqw,calc(100vw-var(--spacing-layout-md)),372px)] min-w-[320px]'
                     : 'w-[85cqw] sm:w-[45cqw] lg:w-[32cqw]',
                 )}
               >

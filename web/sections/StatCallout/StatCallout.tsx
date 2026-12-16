@@ -94,20 +94,17 @@ export const StatCallout = ({
             hasSectionTitle
             title={title}
             containerClassName={twMerge(
-              'ps-layout-sm',
+              'ps-layout-sm @container',
               title && !hideTitle && 'mt-6',
             )}
-            listClassName="auto-cols-max auto-rows-[minmax(0,1fr)_auto] gap-x-[34px] gap-y-0 lg:gap-x-[34px]"
+            listClassName="auto-cols-max auto-rows-[minmax(0,1fr)_auto] gap-x-6 gap-y-0 lg:gap-x-6"
             controlsClassName="px-layout-sm"
           >
             {itemsWithAspectRatio.map((item, index) => (
               <CarouselItem
                 key={item.id}
                 index={index}
-                className={twMerge(
-                  'row-span-2 grid w-[min(25rem,calc(100vw-3rem))] max-w-[25rem] min-w-0 grow-0 grid-rows-subgrid gap-y-0 first:pl-0 last:pr-0',
-                  aspectRatio === '8:11' && 'min-w-[384px]',
-                )}
+                className="row-span-2 grid w-[min(90cqw,calc(100vw-var(--spacing-layout-md)),372px)] min-w-[320px] grow-0 grid-rows-subgrid gap-y-0 first:pl-0 last:pr-0"
               >
                 <StatCalloutItem item={item} />
               </CarouselItem>
@@ -116,7 +113,7 @@ export const StatCallout = ({
         ) : (
           <ul
             className={twMerge(
-              'px-layout-sm -mb-6 grid w-full auto-rows-[minmax(0,1fr)_auto] grid-cols-1 gap-x-[34px] gap-y-0 sm:grid-cols-2',
+              'px-layout-sm -mb-6 grid w-full auto-rows-[minmax(0,1fr)_auto] grid-cols-1 gap-x-6 gap-y-0 sm:grid-cols-2',
               hasMoreThanTwoItems && 'lg:grid-cols-3',
               items.length === 2 && 'lg:px-layout-md',
               title && !hideTitle && 'mt-6',
