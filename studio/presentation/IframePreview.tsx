@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { useClient } from 'sanity';
+import { type SanityDocument, useClient } from 'sanity';
 import type { UserViewComponent } from 'sanity/structure';
 import {
   Iframe,
@@ -19,6 +19,12 @@ const DOCUMENT_TYPES_WITH_SLUG = new Set([
   'magazineIndex',
   'localNews',
 ]);
+
+function isSanityDocument(
+  document: Partial<SanityDocument>,
+): document is SanityDocument {
+  return typeof document._id === 'string' && typeof document._type === 'string';
+}
 
 function getLocalizedPath(path: string, language?: string) {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
@@ -56,7 +62,10 @@ async function resolvePreviewPath({
       { perspective: 'drafts' },
     );
 
-    return routeSlug ? getLocalizedPath(routeSlug, language) : null;
+    return getLocalizedPath(
+      routeSlug ?? `/preview/${encodeURIComponent(documentId)}`,
+      language,
+    );
   }
 
   if (documentType && DOCUMENT_TYPES_WITH_SLUG.has(documentType) && slug) {
@@ -68,6 +77,10 @@ async function resolvePreviewPath({
 
 export const IframePreview: UserViewComponent = ({ document }) => {
   const client = useClient({ apiVersion: API_VERSION });
+  const displayedDocument =
+    document.draft ??
+    document.published ??
+    (isSanityDocument(document.displayed) ? document.displayed : null);
 
   const resolvePreview = useCallback<UrlResolver>(
     async (previewDocument) => {
@@ -104,5 +117,16 @@ export const IframePreview: UserViewComponent = ({ document }) => {
     [resolvePreview],
   );
 
-  return <Iframe document={document} options={options} />;
+  if (!displayedDocument) return null;
+
+  return (
+    <Iframe
+      document={{
+        displayed: displayedDocument,
+        draft: document.draft,
+        published: document.published,
+      }}
+      options={options}
+    />
+  );
 };
