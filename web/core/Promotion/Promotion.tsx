@@ -127,7 +127,7 @@ export const Promotion = forwardRef<HTMLAnchorElement, PromotionProps>(
         href={href}
         {...(hrefLang && { hrefLang })}
         className={twMerge(
-          `group/link relative grid h-full w-full max-w-full overflow-hidden rounded-card`,
+          `group/link rounded-card relative grid h-full w-full max-w-full overflow-hidden`,
           colorKeyToUtilityMap[background ?? 'gray-20'].background,
           type === 'compact' &&
             _layoutDirection === 'col' &&
@@ -161,26 +161,26 @@ export const Promotion = forwardRef<HTMLAnchorElement, PromotionProps>(
         ) : (
           <div
             className={twMerge(
-              `flex h-full w-full items-center justify-center bg-autumn-storm-60`,
+              `bg-autumn-storm-60 flex h-full w-full items-center justify-center`,
               _layoutDirection === 'col'
-                ? 'aspect-video rounded-t-card'
-                : 'aspect-4/3 rounded-s-card',
+                ? 'rounded-t-card aspect-video'
+                : 'rounded-s-card aspect-4/3',
             )}
           >
-            <LogoPrimary className="h-auto w-[20%] text-white-100" />
+            <LogoPrimary className="text-white-100 h-auto w-[20%]" />
           </div>
         )}
         {showUpdatedTag && (
           <span className="glass-border absolute inset-e-3 top-3 z-1 col-start-1 col-end-2 row-start-1 row-end-2 rounded-full before:rounded-full">
             <span className="backdrop-glass rounded-full" aria-hidden="true" />
-            <span className="relative z-1 block px-3 pt-1.5 pb-1 font-medium text-slate-80 text-sm uppercase supports-[text-box:trim-both_cap_alphabetic]:py-2.25 supports-[text-box:trim-both_cap_alphabetic]:[text-box:trim-both_cap_alphabetic]">
+            <span className="text-slate-80 relative z-1 block px-3 pt-1.5 pb-1 text-sm font-medium uppercase supports-[text-box:trim-both_cap_alphabetic]:py-2.25 supports-[text-box:trim-both_cap_alphabetic]:[text-box:trim-both_cap_alphabetic]">
               {updatedLabel}
             </span>
           </span>
         )}
         <div
           className={twMerge(
-            `relative flex h-full w-full flex-col transition-colors group-hover/link:bg-black-100/[2.5%] group-focus-visible/link:bg-black-100/[2.5%] motion-reduce:transition-none`,
+            `group-hover/link:bg-black-100/[2.5%] group-focus-visible/link:bg-black-100/[2.5%] relative flex h-full w-full flex-col transition-colors motion-reduce:transition-none`,
             type === 'extended' && 'items-start',
             type === 'compact' && 'min-h-25 items-center',
           )}
@@ -200,7 +200,7 @@ export const Promotion = forwardRef<HTMLAnchorElement, PromotionProps>(
               <FormattedDateTime
                 datetime={publishDateTime}
                 uppercase
-                className="pb-2 font-medium text-xs"
+                className="pb-2 text-xs font-medium"
               />
             )}
             <div className="flex h-fit flex-col justify-start">
@@ -231,7 +231,7 @@ export const Promotion = forwardRef<HTMLAnchorElement, PromotionProps>(
                 </Typography>
               )}
               {updatedDateTime && (
-                <Typography className="my-0 pt-1.5 font-medium text-[clamp(0.76375rem,calc(0.235vw_+_0.71rem),0.99rem)]">
+                <Typography className="my-0 pt-1.5 text-[clamp(0.76375rem,calc(0.235vw_+_0.71rem),0.99rem)] font-medium">
                   <strong className="font-semibold">
                     {`${updatedLabel}: ${updatedDateTime}`}
                   </strong>

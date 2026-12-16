@@ -8,7 +8,7 @@ import {
   unset,
 } from 'sanity';
 
-type BackgroundType = 'image' | 'video' | 'color';
+type BackgroundType = 'image' | 'video' | 'color' | 'imageText';
 
 type StatCalloutBackgroundFields = {
   backgroundType?: BackgroundType;
@@ -21,6 +21,7 @@ const backgroundTypes: { title: string; value: BackgroundType }[] = [
   { title: 'Image', value: 'image' },
   { title: 'Video', value: 'video' },
   { title: 'Color', value: 'color' },
+  { title: '50/50 image/text', value: 'imageText' },
 ];
 
 export const StatCalloutBackgroundTypeInput = (

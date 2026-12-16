@@ -53,7 +53,7 @@ runs:
       run: |
         echo "FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true" >> $GITHUB_ENV
     - name: Checkout 🛎 ️
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         token: ${{ inputs.githubToken }}
         fetch-depth: 0
@@ -66,7 +66,7 @@ runs:
     - name: Checkout specific branch 🛎️
       if: "${{ inputs.commitSha != '' }}"
       id: checkout-specific-branch
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         repository: 'equinor/energyvision'
         token: ${{ inputs.githubToken }}

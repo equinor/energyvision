@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
+import type { QueryParams } from 'next-sanity';
 import type { DefinedFetchType } from 'next-sanity/live';
 import { client as simpleClient } from './simpleClient';
 
@@ -13,9 +14,10 @@ export const simpleClientFetch: DefinedFetchType = async ({
   cacheLife('max');
   //console.log('Fetching with optimized fetch:', tags);
   cacheTag(...tags);
+  const resolvedParams: QueryParams = await params;
   const { result, resultSourceMap } = await simpleClient.fetch(
     query,
-    await params,
+    resolvedParams,
     {
       filterResponse: false,
       perspective,
@@ -38,9 +40,10 @@ export const simpleClientMetadataFetch: DefinedFetchType = async ({
   cacheLife('max');
   //console.log('Fetching Meta with optimized fetch:', tags);
   cacheTag(...tags);
+  const resolvedParams: QueryParams = await params;
   const { result, resultSourceMap } = await simpleClient.fetch(
     query,
-    await params,
+    resolvedParams,
     {
       filterResponse: false,
       perspective,
