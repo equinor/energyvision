@@ -3,9 +3,9 @@ import {
   type DocumentActionConfirmDialogProps,
   type DocumentActionProps,
   type SanityDocument,
+  useDocumentOperation,
   useValidationStatus,
 } from 'sanity';
-import { useDocumentOperation } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver';
 
 const FIRST_PUBLISHED_AT_FIELD_NAME = 'firstPublishedAt';
 const LAST_MODIFIED_AT_FIELD_NAME = 'lastModifiedAt';
