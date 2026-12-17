@@ -9,7 +9,7 @@ export type TranslationValue = {
 };
 
 export const getTranslation = (
-  translations: TranslationValue[] | undefined,
+  translations: Pick<TranslationValue, 'language' | 'value'>[] | undefined,
   iso: string = defaultLanguage.iso,
 ) => translations?.find((it) => it.language === iso)?.value;
 

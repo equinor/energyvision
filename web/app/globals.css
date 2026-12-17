@@ -49,6 +49,8 @@
   --animate-fadeInOut: fade linear both;
   --animate-slideUp: slideUp 0.2s ease-out;
   --animate-slideDown: slideDown 0.2s ease-out;
+  --animate-menuFadeIn: menuFadeIn 300ms ease-out;
+  --animate-menuFadeOut: menuFadeOut 300ms ease-in;
   --animate-accordionContentOpen: accordionContentOpen 300ms
     cubic-bezier(0.87, 0, 0.13, 1);
   --animate-accordionContentClose: accordionContentClose 300ms
@@ -92,6 +94,24 @@
     }
     100% {
       height: 0;
+    }
+  }
+
+  @keyframes menuFadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes menuFadeOut {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
     }
   }
 

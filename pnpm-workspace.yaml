@@ -1,9 +1,9 @@
 packages:
-  - 'web'
-  - 'studio'
-  - 'search'
-  - 'packages/energyvision'
-  - 'packages/typescript-config'
+  - "web"
+  - "studio"
+  - "search"
+  - "packages/energyvision"
+  - "packages/typescript-config"
 
 minimumReleaseAge: 2880
 # Ignore trust policy assuming they are safe due to their age
@@ -14,9 +14,9 @@ trustPolicyExclude:
   # might apply for @reduxjs/toolkit@2.9.2 by recharts@3.8.1
   - reselect@5.1.1
 allowBuilds:
-  '@parcel/watcher': true
-  '@sentry/cli': true
-  '@swc/core': true
+  "@parcel/watcher": true
+  "@sentry/cli": true
+  "@swc/core": true
   esbuild: false
   unrs-resolver: true
 overrides:
@@ -27,18 +27,5 @@ overrides:
   dompurify: ^3.5.0
   "@azure/msal-node": ^7.1.0
 publicHoistPattern:
-  - '*import-in-the-middle*'
-  - '*require-in-the-middle*'
-minimumReleaseAgeExclude:
-  - '@sanity/access-ui@7.0.0'
-  - '@sanity/diff@7.0.0'
-  - '@sanity/mutator@7.0.0'
-  - '@sanity/schema@7.0.0'
-  - '@sanity/types@7.0.0'
-  - '@sanity/util@7.0.0'
-  - '@sanity/validation@7.0.0'
-  - framer-motion@15.0.2
-  - sanity@7.0.0
-  - '@sanity/vision@7.0.0'
-  - '@sanity/language-filter@6.0.1'
-  - sanity-plugin-internationalized-array@6.0.3
+  - "*import-in-the-middle*"
+  - "*require-in-the-middle*"

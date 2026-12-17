@@ -1,6 +1,6 @@
 import { useSchema } from 'sanity';
-import { Preview } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { StudioFeedback } from '../../../../components/StudioFeedback';
+import { Preview } from '../../../../helpers/sanityInternal';
 
 type DocumentPreviewProps = {
   value: unknown;

@@ -15,6 +15,7 @@ export type CarouselProps = Omit<
   containerClassName?: string;
   listClassName?: string;
   controlsClassName?: string;
+  hideControlsWhenNotOverflowing?: boolean;
   autoRotation?: boolean;
   hasSectionTitle?: boolean;
   title?: PortableTextBlock[];

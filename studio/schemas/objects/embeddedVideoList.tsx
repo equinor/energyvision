@@ -63,7 +63,7 @@ export default {
     {
       ...gridColumns({
         description:
-          'Select the number of grid columns, or leave it unset to center videos automatically, with up to 3 per row on large screens. Mobile uses 1 column.',
+          'Grid only: choose up to 2, 3 or 4 columns on large screens (default: 3). Medium screens use up to 2 columns and mobile uses 1. Horizontal scroll uses different widths for landscape and portrait videos; the number visible depends on available space.',
       }),
       initialValue: undefined,
       components: { input: SubscriptionTypeInput },
