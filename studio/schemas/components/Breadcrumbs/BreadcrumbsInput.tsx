@@ -2,7 +2,6 @@ import { Card, Grid, Stack, Text } from '@sanity/ui';
 import { useEffect, useState } from 'react';
 import type { ObjectInputProps, Reference, SlugValue } from 'sanity';
 import { useClient, useFormValue } from 'sanity';
-import { MemberField } from '../../../helpers/sanityInternal';
 import { apiVersion } from '../../../sanity.client';
 import { getObjectMemberField } from '../utils/getObjectMemberField';
 import { BreadcrumbsPreview } from './BreadcrumbsPreview';
@@ -13,14 +12,7 @@ type BreadCrumbsInputProps = {
 } & ObjectInputProps;
 
 export const BreadcrumbsInput = (props: BreadCrumbsInputProps) => {
-  const {
-    value,
-    members,
-    renderField,
-    renderInput,
-    renderItem,
-    renderPreview,
-  } = props;
+  const { value, members } = props;
 
   const client = useClient({ apiVersion: apiVersion });
   const slug = useFormValue([`slug`]) as SlugValue;
@@ -98,38 +90,24 @@ export const BreadcrumbsInput = (props: BreadCrumbsInputProps) => {
         </Text>
 
         <Grid gridTemplateColumns={2} gap={3}>
-          <MemberField
-            member={enableBreadcrumbs}
-            renderInput={renderInput}
-            renderField={renderField}
-            renderItem={renderItem}
-            renderPreview={renderPreview}
-          />
-
-          {value?.enableBreadcrumbs && (
-            <MemberField
-              member={useCustomBreadcrumbs}
-              renderInput={renderInput}
-              renderField={renderField}
-              renderItem={renderItem}
-              renderPreview={renderPreview}
-            />
-          )}
+          {props.renderDefault({
+            ...props,
+            members: value?.enableBreadcrumbs
+              ? [enableBreadcrumbs, useCustomBreadcrumbs]
+              : [enableBreadcrumbs],
+          })}
         </Grid>
 
         {value?.enableBreadcrumbs && (
           <BreadcrumbsPreview breadcrumbs={breadcrumbs || defaultBreadcrumbs} />
         )}
 
-        {value?.enableBreadcrumbs && value?.useCustomBreadcrumbs && (
-          <MemberField
-            member={customBreadcrumbs}
-            renderInput={renderInput}
-            renderField={renderField}
-            renderItem={renderItem}
-            renderPreview={renderPreview}
-          />
-        )}
+        {value?.enableBreadcrumbs &&
+          value?.useCustomBreadcrumbs &&
+          props.renderDefault({
+            ...props,
+            members: [customBreadcrumbs],
+          })}
       </Stack>
     </Card>
   );
