@@ -1,21 +1,12 @@
 import type { PortableTextBlock } from '@portabletext/react';
 import { Fragment } from 'react';
 import { RiCalendarEventFill } from 'react-icons/ri';
-import {
-  type PreviewProps,
-  type Reference,
-  type Rule,
-  useDocumentValues,
-  type ValidationContext,
-} from 'sanity';
+import type { PreviewProps, Reference, Rule, ValidationContext } from 'sanity';
 import { defaultBackgroundColors } from '@/schemas/defaultColors';
 import blocksToText from '../../../helpers/blocksToText';
 import { capitalizeFirstLetter } from '../../../helpers/formatters';
 import { filterByRouteEvents } from '../../../helpers/referenceFilters';
-import {
-  getTranslation,
-  type TranslationValue,
-} from '../../../helpers/translation';
+import { TagLabel } from '../../components/TagLabel';
 import routes from '../../routes';
 import { createColorSelectField } from '../colorList';
 import {
@@ -39,21 +30,6 @@ export type EventPromotion = {
   eventsCount?: number;
 };
 
-const EventTagLabel = ({ documentId }: { documentId: string }) => {
-  const { value, isLoading, error } = useDocumentValues<{
-    translation?: TranslationValue[];
-    key?: { current?: string };
-  }>(documentId, ['translation', 'key']);
-
-  return (
-    <>
-      {getTranslation(value?.translation) ||
-        value?.key?.current ||
-        (isLoading ? 'Loading tag' : error ? 'Unavailable tag' : 'Unnamed tag')}
-    </>
-  );
-};
-
 const EventPromotionPreview = (
   props: PreviewProps & { tags?: Reference[] },
 ) => {
@@ -68,7 +44,7 @@ const EventPromotionPreview = (
           ? tags.map((tag, index) => (
               <Fragment key={tag._key ?? tag._ref}>
                 {index > 0 && ', '}
-                <EventTagLabel documentId={tag._ref} />
+                <TagLabel documentId={tag._ref} />
               </Fragment>
             ))
           : 'All'}

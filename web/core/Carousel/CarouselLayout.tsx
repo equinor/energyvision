@@ -167,7 +167,7 @@ export function CarouselLayout({
                 'flex pt-6 pb-2',
                 autoRotation ? 'justify-between' : 'justify-end',
                 single
-                  ? 'mx-auto w-single-carousel-card-w-sm md:w-single-carousel-card-w-md lg:w-single-carousel-card-w-lg'
+                  ? 'w-single-carousel-card-w-sm md:w-single-carousel-card-w-md lg:w-single-carousel-card-w-lg mx-auto'
                   : 'w-full',
                 controlsClassName,
               )}

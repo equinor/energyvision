@@ -78,7 +78,7 @@ export const StatCallout = ({
         className,
       )}
     >
-      <div className="mx-auto w-full max-w-content">
+      <div className="max-w-content mx-auto w-full">
         {title && (
           <div className="px-layout-sm lg:px-layout-lg">
             <Blocks

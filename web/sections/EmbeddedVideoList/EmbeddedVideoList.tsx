@@ -96,7 +96,7 @@ const EmbeddedVideoList = forwardRef<HTMLDivElement, EmbeddedVideoListProps>(
 
       return (
         <>
-          <div className="overflow-hidden rounded-base">
+          <div className="rounded-base overflow-hidden">
             <IFrame
               frameTitle={frameTitle}
               url={getEmbedUrl(videoItem.videoId) || ''}
@@ -118,10 +118,10 @@ const EmbeddedVideoList = forwardRef<HTMLDivElement, EmbeddedVideoListProps>(
       <section
         ref={ref}
         id={anchor}
-        className={twMerge('mx-auto w-full max-w-content', className)}
+        className={twMerge('max-w-content mx-auto w-full', className)}
       >
         {(data?.title || data?.ingress) && (
-          <div className="px-layout-sm pb-8 lg:px-layout-lg">
+          <div className="px-layout-sm lg:px-layout-lg pb-8">
             {data.title && (
               <Blocks
                 variant="h2"
@@ -134,8 +134,8 @@ const EmbeddedVideoList = forwardRef<HTMLDivElement, EmbeddedVideoListProps>(
         )}
 
         {featuredItem && getEmbedUrl(featuredItem?.videoId) && (
-          <div className="px-layout-sm pb-8 lg:px-layout-lg">
-            <div className="overflow-hidden rounded-base">
+          <div className="px-layout-sm lg:px-layout-lg pb-8">
+            <div className="rounded-base overflow-hidden">
               <IFrame
                 frameTitle={
                   featuredItem.title && featuredItem.title.length > 0
@@ -151,7 +151,7 @@ const EmbeddedVideoList = forwardRef<HTMLDivElement, EmbeddedVideoListProps>(
               />
             </div>
             {featuredItem.title && (
-              <Blocks value={featuredItem.title} className="pt-4 text-md" />
+              <Blocks value={featuredItem.title} className="text-md pt-4" />
             )}
           </div>
         )}
@@ -182,7 +182,7 @@ const EmbeddedVideoList = forwardRef<HTMLDivElement, EmbeddedVideoListProps>(
             ))}
           </Carousel>
         ) : layoutType === 'grid' ? (
-          <div className="flex flex-col gap-y-12 px-layout-sm">
+          <div className="px-layout-sm flex flex-col gap-y-12">
             {videoRows.map((row) => (
               <ul
                 key={row[0].item.id}

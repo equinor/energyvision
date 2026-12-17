@@ -26,6 +26,7 @@ description: Sanity Studio coding standards, content modeling patterns, and comp
 - Avoid duplicating logic; create reusable components and utilities.
 - Ensure proper validation and field-level rules are applied to content models.
 - Document any new schemas or components clearly for future maintainers.
+- Do not import from `sanity/_dangerously_use_private_internals_that_do_not_follow_semver` or other private Sanity entry points, as they can change or disappear without semver guarantees. Prefer public extension APIs, such as filtering object-input members and passing them to `props.renderDefault`, or combining `useDocumentPreviewStore` with `DefaultPreview` for document previews; verify the affected UI after Sanity upgrades.
 
 ## Sanity Sub-Skills
 

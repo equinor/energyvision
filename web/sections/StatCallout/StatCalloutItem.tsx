@@ -62,7 +62,7 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
           fill
           grid="xs"
           aspectRatio="original"
-          className="absolute inset-0 text-slate-80 dark:text-white-100"
+          className="text-slate-80 dark:text-white-100 absolute inset-0"
           imageClassName={`h-full w-full object-contain ${
             item.useWhite ? 'brightness-0 invert' : ''
           }`}
@@ -135,7 +135,7 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
                 group={isImageText ? 'heading' : 'paragraph'}
                 variant={isImageText ? 'h5' : 'simple'}
                 blockClassName={twMerge(
-                  isImageText ? 'text-start' : 'text-center text-md',
+                  isImageText ? 'text-start' : 'text-md text-center',
                   icon && !item.useWhite && 'text-slate-80 dark:text-slate-80',
                 )}
               />
@@ -160,7 +160,7 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
         </div>
       </div>
       {item.caption && item.caption.length > 0 && (
-        <figcaption className="pt-3 text-body-md">
+        <figcaption className="text-body-md pt-3">
           <Blocks
             value={item.caption}
             group="paragraph"
