@@ -10,6 +10,6 @@ Now you can do the following things:
 
 ## Sanity upgrades
 
-The private imports in `helpers/sanityInternal.ts` support breadcrumb fields and
-delete-dialog document previews. After upgrading Sanity, verify that breadcrumb
-fields remain editable and that document previews render in the delete dialog.
+Use public Sanity APIs for custom inputs and previews. After upgrading Sanity,
+verify that breadcrumb fields remain editable and that document previews render
+in the delete dialog.
