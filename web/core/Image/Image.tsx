@@ -50,6 +50,7 @@ export const Image = ({
   useContain = false,
   loading,
   fetchPriority,
+  unoptimized = false,
   caption,
   attribution,
   figCaptionClassName = '',
@@ -71,6 +72,10 @@ export const Image = ({
     keepRatioOnMobile,
   })
 
+  const isSvg =
+    image.extension?.toLowerCase() === 'svg' ||
+    /\.svg(?:$|[?#])/i.test(url ?? '')
+
   let altText = ''
   if ('alt' in image && image?.alt) {
     altText = image.alt
@@ -82,6 +87,7 @@ export const Image = ({
       src={url}
       loading={loading}
       fetchPriority={fetchPriority}
+      unoptimized={unoptimized || isSvg}
       sizes={getSizes(grid, isLargerDisplays)}
       alt={altText}
       className={twMerge(
