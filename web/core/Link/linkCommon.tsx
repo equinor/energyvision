@@ -33,7 +33,7 @@ export const getArrowElement = (
 ) => {
   const iconClassNames = twMerge(
     `size-arrow-right text-energy-red-100 dark:text-white-100 min-h-arrow-right min-w-arrow-right justify-self-end ${iconRotation[type]}
-    ${getArrowAnimation(type)}transition-all duration-300`,
+    ${getArrowAnimation(type)} transition-all duration-300`,
     iconClassName,
   );
   const marginClassNames = twMerge(`ml-6 xl:ml-8`, marginClassName);
