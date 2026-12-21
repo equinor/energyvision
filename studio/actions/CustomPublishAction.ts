@@ -5,7 +5,6 @@ import { catchError, defer, endWith, map, of, repeat } from 'rxjs';
 import {
   type DocumentActionComponent,
   useClient,
-  useDocumentOperation,
   useDocumentStore,
 } from 'sanity';
 

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # 1. Set up prune and build environment
-FROM node:24.22.1-slim AS base
+FROM node:24-slim AS base
 WORKDIR /app
 RUN npm install --global pnpm@11.24.0 turbo@2.10.10
 
