@@ -4,7 +4,7 @@ FROM node:24-slim AS core-os
 
 FROM core-os AS base
 WORKDIR /app
-RUN npm install --global pnpm@11.24.0 turbo@2.10.10
+RUN npm install --global pnpm@11.24.0 turbo@2.11.14
 
 # 2. Prune stage
 FROM base AS prepare
@@ -49,7 +49,9 @@ RUN --mount=type=secret,id=sanity_api_token \
 
 # 1. Run time environment
 FROM core-os AS runner
-RUN apk add --no-cache tini
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tini \
+    && rm -rf /var/lib/apt/lists/*
 
 ARG ARG_ENV
 ARG ARG_NODE_ENV
@@ -73,11 +75,11 @@ ENV TURBO_TELEMETRY_DISABLED=1
 ENV USER=nextjs
 ENV UID=12345
 
-RUN addgroup -S "$USER" && adduser -S --uid "$UID" "$USER" && apk add --no-cache tini
+RUN groupadd --system "$USER" \
+    && useradd --system --uid "$UID" --gid "$USER" --home-dir /app --no-create-home "$USER"
 
 
 WORKDIR /app
-RUN ls -la
 COPY --from=builder /app/web/public ./web/public
 COPY --from=builder  --chown="$USER":"$USER" /app/web/.next/standalone ./
 COPY --from=builder  --chown="$USER":"$USER" /app/web/.next/static ./web/.next/static
@@ -87,5 +89,5 @@ COPY --from=builder /app/node_modules ./node_modules
 USER "$UID"
 EXPOSE 3000
 
-ENTRYPOINT ["/sbin/tini", "--"]
+ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["sh", "-ec", "printf 'Web runtime Node.js: '; node --version; exec node --trace-warnings ./web/server.js"]
