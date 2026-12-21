@@ -2,7 +2,7 @@
 # 1. Set up prune and build environment
 FROM node:24-slim AS base
 WORKDIR /app
-RUN npm install --global pnpm@11.24.0 turbo@2.10.10
+RUN npm install --global pnpm@11.24.0 turbo@2.11.14
 
 # 2. Prune the monorepo for Studio
 FROM base AS prepare
@@ -39,13 +39,14 @@ RUN --mount=type=secret,id=fotoware_af_export_key,env=SANITY_STUDIO_FOTOWARE_AF_
     pnpm turbo build --filter=energy-vision-studio
 
 # 4. Run Studio
-FROM node:24.22.1-slim AS runner
+FROM node:24-slim AS runner
 WORKDIR /opt/app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends tini \
     && rm -rf /var/lib/apt/lists/*
 
 ENV PORT=3333
+ENV NODE_ENV=production
 ENV USER=sanity
 ENV UID=12345
 ENV GID=23456
@@ -53,10 +54,10 @@ ENV GID=23456
 RUN groupadd --system --gid "$GID" "$USER" \
     && useradd --system --uid "$UID" --gid "$GID" --home-dir /opt/app --no-create-home "$USER"
 
+RUN npm install --no-save --omit=dev express@5.1.0 express-history-api-fallback@2.2.1
+
 COPY --from=builder --chown="$USER":"$USER" /app/studio/dist ./dist
 COPY --from=builder --chown="$USER":"$USER" /app/studio/server.js ./server.js
-RUN npm install --no-save express@5.1.0 express-history-api-fallback@2.2.1 \
-    && chown -R "$USER":"$USER" /opt/app
 
 USER "$UID"
 EXPOSE "$PORT"
