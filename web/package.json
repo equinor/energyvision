@@ -67,7 +67,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@algolia/client-search": "^4.16.0",
+    "@algolia/client-search": "^5.67.0",
     "@biomejs/biome": "^2.4.5",
     "@portabletext/types": "^2.0.13",
     "@repo/typescript-config": "workspace:*",
