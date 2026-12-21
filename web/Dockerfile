@@ -1,10 +1,11 @@
 # syntax=docker/dockerfile:1
 # 1. Set up prune and build environment
-FROM node:24-slim AS core-os
+FROM node:24-alpine AS core-os
 
 FROM core-os AS base
 WORKDIR /app
-RUN npm install --global pnpm@11.24.0 turbo@2.11.14
+RUN apk add --no-cache libc6-compat \
+    && npm install --global pnpm@11.24.0 turbo@2.11.14
 
 # 2. Prune stage
 FROM base AS prepare
@@ -49,9 +50,7 @@ RUN --mount=type=secret,id=sanity_api_token \
 
 # 1. Run time environment
 FROM core-os AS runner
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends tini \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache tini
 
 ARG ARG_ENV
 ARG ARG_NODE_ENV
@@ -75,8 +74,8 @@ ENV TURBO_TELEMETRY_DISABLED=1
 ENV USER=nextjs
 ENV UID=12345
 
-RUN groupadd --system "$USER" \
-    && useradd --system --uid "$UID" --gid "$USER" --home-dir /app --no-create-home "$USER"
+RUN addgroup -S "$USER" \
+    && adduser -S -u "$UID" -G "$USER" -h /app -H "$USER"
 
 
 WORKDIR /app
@@ -89,5 +88,5 @@ COPY --from=builder /app/node_modules ./node_modules
 USER "$UID"
 EXPOSE 3000
 
-ENTRYPOINT ["/usr/bin/tini", "--"]
+ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["sh", "-ec", "printf 'Web runtime Node.js: '; node --version; exec node --trace-warnings ./web/server.js"]
