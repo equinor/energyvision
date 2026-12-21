@@ -28,7 +28,7 @@
   "devDependencies": {
     "@azure/functions": "^3.0.0",
     "@types/jest": "^30.0.0",
-    "@types/node": "^24.7.0",
+    "@types/node": "^26.6.12",
     "@types/progress-stream": "^2.0.5",
     "jest": "^30.5.2",
     "ts-jest": "^29.4.15",
