@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
 # 1. Set up prune and build environment
-FROM node:24-slim AS base
+FROM node:24-alpine AS base
 WORKDIR /app
-RUN npm install --global pnpm@11.24.0 turbo@2.11.14
+RUN apk add --no-cache libc6-compat \
+    && npm install --global pnpm@11.24.0 turbo@2.11.14
 
 # 2. Prune the monorepo for Studio
 FROM base AS prepare
@@ -39,20 +40,17 @@ RUN --mount=type=secret,id=fotoware_af_export_key,env=SANITY_STUDIO_FOTOWARE_AF_
     pnpm turbo build --filter=energy-vision-studio
 
 # 4. Run Studio
-FROM node:24-slim AS runner
+FROM node:24-alpine AS runner
 WORKDIR /opt/app
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends tini \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache tini
 
 ENV PORT=3333
 ENV NODE_ENV=production
 ENV USER=sanity
 ENV UID=12345
-ENV GID=23456
 
-RUN groupadd --system --gid "$GID" "$USER" \
-    && useradd --system --uid "$UID" --gid "$GID" --home-dir /opt/app --no-create-home "$USER"
+RUN addgroup -S "$USER" \
+    && adduser -S -u "$UID" -G "$USER" -h /opt/app -H "$USER"
 
 RUN npm install --no-save --omit=dev express@5.1.0 express-history-api-fallback@2.2.1
 
@@ -62,5 +60,5 @@ COPY --from=builder --chown="$USER":"$USER" /app/studio/server.js ./server.js
 USER "$UID"
 EXPOSE "$PORT"
 
-ENTRYPOINT ["/usr/bin/tini", "--"]
+ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["sh", "-ec", "printf 'Studio runtime Node.js: '; node --version; exec node server.js"]
