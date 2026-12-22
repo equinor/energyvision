@@ -1,9 +1,7 @@
-'use client'
-import NextImage from 'next/image'
-import { useMediaQuery } from '@/lib/hooks/useMediaQuery'
-import { twMerge } from '@/lib/twMerge/twMerge'
-import { resolveImage } from '@/sanity/lib/utils'
-import { FigureCaption } from '../FigureCaption/FigureCaption'
+import { getImageProps } from 'next/image';
+import { twMerge } from '@/lib/twMerge/twMerge';
+import { resolveImage } from '@/sanity/lib/utils';
+import { FigureCaption } from '../FigureCaption/FigureCaption';
 import {
   type GridType,
   getFullScreenSizes,
@@ -12,22 +10,26 @@ import {
   getSmallerThanPxLgSizes,
   type ImageProps,
   mapSanityImageRatio,
-} from './imageUtilities'
+} from './imageUtilities';
 
-const getSizes = (paddingGrid?: GridType, isLargerDisplays = false) => {
+const getSizes = (paddingGrid?: GridType) => {
+  let desktopSizes: string;
   switch (paddingGrid) {
     case 'sm':
-      return isLargerDisplays ? getPxSmSizes() : getPxLgSizes()
     case 'md':
-      return isLargerDisplays ? getPxSmSizes() : getPxLgSizes()
+      desktopSizes = getPxSmSizes();
+      break;
     case 'xs':
-      return isLargerDisplays ? getSmallerThanPxLgSizes() : getPxLgSizes()
+      desktopSizes = getSmallerThanPxLgSizes();
+      break;
     case 'full':
-      return isLargerDisplays ? getFullScreenSizes() : getPxLgSizes()
+      desktopSizes = getFullScreenSizes();
+      break;
     default:
-      return getPxLgSizes()
+      desktopSizes = getPxLgSizes();
   }
-}
+  return `(max-width: 799px) 100vw, ${desktopSizes}`;
+};
 
 /**
  * Use Image to render <figure> element with caption/attribution or simple <img> element with alt
@@ -50,14 +52,13 @@ export const Image = ({
   useContain = false,
   loading,
   fetchPriority,
+  sizes: sizesOverride,
   caption,
   attribution,
   figCaptionClassName = '',
   keepRatioOnMobile = false,
 }: ImageProps) => {
-  const isLargerDisplays = useMediaQuery(`(min-width: 800px)`)
-
-  if (!image?.asset) return null
+  if (!image?.asset) return null;
 
   const { url, width, height } = resolveImage({
     image,
@@ -67,29 +68,72 @@ export const Image = ({
     useContain,
     customWidth,
     customHeight,
-    isLargerDisplays,
     keepRatioOnMobile,
-  })
+  });
+  const desktopImage = keepRatioOnMobile
+    ? undefined
+    : resolveImage({
+        image,
+        grid,
+        aspectRatio: mapSanityImageRatio(aspectRatio),
+        useFitMax,
+        useContain,
+        customWidth,
+        customHeight,
+        isLargerDisplays: true,
+        keepRatioOnMobile,
+      });
 
-  let altText = ''
+  let altText = '';
   if ('alt' in image && image?.alt) {
-    altText = image.alt
+    altText = image.alt;
   }
 
-  const nextImage = url ? (
-    <NextImage
-      {...(fill ? { fill: true } : { width, height })}
-      src={url}
-      loading={loading}
-      fetchPriority={fetchPriority}
-      sizes={getSizes(grid, isLargerDisplays)}
-      alt={altText}
-      className={twMerge(
-        `${fill ? 'object-cover' : 'flex h-full w-full'}`,
-        imageClassName,
-      )}
-    />
-  ) : null
+  const sizes = sizesOverride ?? getSizes(grid);
+  const desktopSrcSet = desktopImage?.url
+    ? (getImageProps({
+        src: desktopImage.url,
+        alt: altText,
+        sizes,
+        ...(fill
+          ? { fill: true }
+          : { width: desktopImage.width, height: desktopImage.height }),
+      }).props.srcSet ?? desktopImage.url)
+    : undefined;
+
+  const imageProps = url
+    ? getImageProps({
+        ...(fill ? { fill: true } : { width, height }),
+        src: url,
+        loading,
+        fetchPriority,
+        sizes,
+        alt: altText,
+        className: twMerge(
+          `${fill ? 'object-cover' : 'flex h-full w-full'}`,
+          imageClassName,
+        ),
+      }).props
+    : undefined;
+  const nextImage = imageProps ? (
+    // biome-ignore lint/performance/noImgElement: getImageProps supplies optimized Next.js image attributes.
+    <img {...imageProps} alt={altText} />
+  ) : null;
+
+  const responsiveImage = desktopSrcSet ? (
+    <picture className="contents">
+      <source
+        media="(min-width: 800px)"
+        srcSet={desktopSrcSet}
+        sizes={sizes}
+        width={fill ? undefined : desktopImage?.width}
+        height={fill ? undefined : desktopImage?.height}
+      />
+      {nextImage}
+    </picture>
+  ) : (
+    nextImage
+  );
 
   const imageElement =
     wrapperVariant === 'simple' ? (
@@ -99,11 +143,11 @@ export const Image = ({
           className,
         )}
       >
-        {nextImage}
+        {responsiveImage}
       </div>
     ) : (
-      nextImage
-    )
+      responsiveImage
+    );
 
   return caption || attribution ? (
     <figure className={twMerge(``, figureClassName)}>
@@ -117,5 +161,5 @@ export const Image = ({
     </figure>
   ) : (
     imageElement
-  )
-}
+  );
+};
