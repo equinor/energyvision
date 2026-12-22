@@ -1,5 +1,5 @@
-import type { SanityImageObject } from '@sanity/image-url'
-import type { ImageProps as NextImageProps } from 'next/image'
+import type { SanityImageObject } from '@sanity/image-url';
+import type { ImageProps as NextImageProps } from 'next/image';
 
 export const ImageRatios = {
   original: 0,
@@ -20,26 +20,26 @@ export const ImageRatios = {
   '5:4': 1.25,
   '5:3': 1.66,
   '21:9': 2.33,
-}
+};
 
-export type ImageRatioKeys = keyof typeof ImageRatios
-export type ImageRatioValues = (typeof ImageRatios)[ImageRatioKeys]
+export type ImageRatioKeys = keyof typeof ImageRatios;
+export type ImageRatioValues = (typeof ImageRatios)[ImageRatioKeys];
 
 export const mapSanityImageRatio = (ratio: ImageRatioKeys) => {
   if (ratio === 'original') {
-    return 0
+    return 0;
   }
-  const ratioParts = ratio.trim().split(':')
-  const ratioWidth = parseInt(ratioParts[0], 10)
-  const ratioHeight = parseInt(ratioParts[1], 10)
-  return ratioWidth / ratioHeight
-}
+  const ratioParts = ratio.trim().split(':');
+  const ratioWidth = parseInt(ratioParts[0], 10);
+  const ratioHeight = parseInt(ratioParts[1], 10);
+  return ratioWidth / ratioHeight;
+};
 export const getPaddingBottom = (ratio: string) => {
-  const ratioParts = ratio.trim().split(':')
-  const ratioWidth = parseInt(ratioParts[0], 10)
-  const ratioHeight = parseInt(ratioParts[1], 10)
-  return (ratioHeight / ratioWidth) * 100
-}
+  const ratioParts = ratio.trim().split(':');
+  const ratioWidth = parseInt(ratioParts[0], 10);
+  const ratioHeight = parseInt(ratioParts[1], 10);
+  return (ratioHeight / ratioWidth) * 100;
+};
 
 /** Use when image is smaller than px-layout-lg
  * eg the side image on textblock, 50/50 teaser image, promotiles image, card images
@@ -53,15 +53,15 @@ export const getSmallerThanPxLgSizes = () => {
   (max-width: 1250px) 390px,
   (max-width: 1450px) 436px,
   (max-width: 1700px) 503px,
-  570px`
-}
+  570px`;
+};
 /** Use when image is size of the main content column
  * px-layout-lg -> ish920px
  * max width for image size 1100px
  */
 export const getPxLgSizes = () => {
-  return '(max-width: 800px) 100vw,(max-width: 900px) 920px,1100px'
-}
+  return '(max-width: 800px) 100vw,(max-width: 900px) 920px,1100px';
+};
 
 /** Use when image is between most outer content column and main content column
  * px-layout-sm or px-layout-md
@@ -75,8 +75,8 @@ export const getPxSmSizes = () => {
   (max-width: 1250px) 950px,
   (max-width: 1450px) 1100px,
   (max-width: 1700px) 1270px,
-  1420px`
-}
+  1420px`;
+};
 /* Choose when image is full screen
  * max width for images: 2560px
  */
@@ -84,14 +84,14 @@ export const getFullScreenSizes = () => {
   return `(max-width: 800px) 100vw,
   (max-width: 1280px) 1280px,
   (max-width: 1920px) 1920px,
-  2560px`
-}
+  2560px`;
+};
 
 /**
  * full - fullwidth to entire viewport
  * xs - within px-layout-lg but when image is much smaller than the lg container
  */
-export type GridType = 'full' | 'sm' | 'md' | 'lg' | 'xs'
+export type GridType = 'full' | 'sm' | 'md' | 'lg' | 'xs';
 
 // Can also be used for background position.
 export type ObjectPositions =
@@ -104,7 +104,7 @@ export type ObjectPositions =
   | 'top_right'
   | 'bottom_left'
   | 'bottom_center'
-  | 'bottom_right'
+  | 'bottom_right';
 
 export const getObjectPositionForImage = (position: ObjectPositions) => {
   return {
@@ -118,8 +118,8 @@ export const getObjectPositionForImage = (position: ObjectPositions) => {
     bottom_left: 'object-bottom-left',
     bottom_center: 'object-bottom',
     bottom_right: 'object-bottom-right',
-  }[position]
-}
+  }[position];
+};
 export const getBackgroundPositionForImage = (position: ObjectPositions) => {
   return {
     none: '',
@@ -132,8 +132,8 @@ export const getBackgroundPositionForImage = (position: ObjectPositions) => {
     bottom_left: 'bg-bottom-left',
     bottom_center: 'bg-bottom',
     bottom_right: 'bg-bottom-right',
-  }[position]
-}
+  }[position];
+};
 
 export const getTwAspectRatioUtilityOnRatio = (ratio: ImageRatioKeys) => {
   return {
@@ -155,56 +155,56 @@ export const getTwAspectRatioUtilityOnRatio = (ratio: ImageRatioKeys) => {
     '5:4': 'aspect-5/4',
     '5:3': 'aspect-5/3',
     '21:9': 'aspect-21/9',
-  }[ratio]
-}
+  }[ratio];
+};
 
 export type Image = {
-  alt?: string
-  asset: SanityImageObject
-  extension?: string
-}
+  alt?: string;
+  asset: SanityImageObject;
+  extension?: string;
+};
 
 export type Figure = {
-  image: Image
-  attribution?: string
-  caption?: string
-}
+  image: Image;
+  attribution?: string;
+  caption?: string;
+};
 
-export type ImageProps = Omit<NextImageProps, 'src' | 'alt' | 'sizes'> & {
+export type ImageProps = Omit<NextImageProps, 'src' | 'alt'> & {
   /** Wraps image in div with relative or none,but then relative needs to be set on a parent
    * @default simple
    */
-  wrapperVariant?: 'simple' | 'none'
-  image?: Image
+  wrapperVariant?: 'simple' | 'none';
+  image?: Image;
   /** Grid column the image is contained within on larger displays.
-   * Determines the sizes param on Next image and width for sanity fetch.
-   * Tests for mobile and uses smallest sizes automically
+   * Determines the default responsive sizes and width for the Sanity fetch.
+   * Pass sizes to override the default for a specific layout.
    * @default lg
    * */
-  grid?: GridType
-  customWidth?: number | undefined
-  customHeight?: number | undefined
+  grid?: GridType;
+  customWidth?: number | undefined;
+  customHeight?: number | undefined;
   /** Aspect ratio for larger displays. 4:3 on mobile
    * @default 16:9
    */
-  aspectRatio?: ImageRatioKeys
-  alt?: string
-  useFitMax?: boolean
-  useContain?: boolean
+  aspectRatio?: ImageRatioKeys;
+  alt?: string;
+  useFitMax?: boolean;
+  useContain?: boolean;
   /** overrides for relative wrapper for image */
-  className?: string
+  className?: string;
   /** overrides for the figure container when caption/attribution */
-  figureClassName?: string
+  figureClassName?: string;
   /** overrides for image container */
-  imageClassName?: string
-  caption?: string
-  attribution?: string
+  imageClassName?: string;
+  caption?: string;
+  attribution?: string;
   /** Background color utility to put on figCaption, e.g. if next comp has color bg
    * e.g bg-<color>
    */
-  figCaptionBackground?: string
+  figCaptionBackground?: string;
   /** Override figure caption classname */
-  figCaptionClassName?: string
+  figCaptionClassName?: string;
   /** Ignores 4:3 ratio on mobile */
-  keepRatioOnMobile?: boolean
-}
+  keepRatioOnMobile?: boolean;
+};

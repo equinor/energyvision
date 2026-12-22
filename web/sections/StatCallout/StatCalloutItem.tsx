@@ -30,6 +30,10 @@ const titleAlignment = {
   bottom: 'justify-end',
 } as const;
 
+// Lazy images use their actual width; fallbacks also cover the server-rendered grid.
+const imageSizes =
+  'auto, (max-width: 639px) max(320px, calc(100vw - 32px)), (max-width: 767px) 372px, 50vw';
+
 export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
   const isImageText = item.backgroundType === 'imageText';
   const alignment = isImageText
@@ -61,6 +65,7 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
           image={item.icon}
           fill
           grid="xs"
+          sizes={imageSizes}
           aspectRatio="original"
           className="text-slate-80 dark:text-white-100 absolute inset-0"
           imageClassName={`h-full w-full object-contain ${
@@ -98,6 +103,7 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
                 image={item.backgroundImage}
                 fill
                 grid="xs"
+                sizes={imageSizes}
                 aspectRatio="original"
                 className="absolute inset-0"
                 imageClassName="object-cover"
@@ -110,6 +116,7 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
             image={item.backgroundImage}
             fill
             grid="xs"
+            sizes={imageSizes}
             aspectRatio={aspectRatio}
             className="absolute inset-0"
             imageClassName="object-cover"
