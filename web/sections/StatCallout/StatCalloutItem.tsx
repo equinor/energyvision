@@ -30,11 +30,13 @@ const titleAlignment = {
   bottom: 'justify-end',
 } as const;
 
-// Lazy images use their actual width; fallbacks also cover the server-rendered grid.
-const imageSizes =
-  'auto, (max-width: 639px) max(320px, calc(100vw - 32px)), (max-width: 767px) 372px, 50vw';
-
-export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
+export const StatCalloutItem = ({
+  item,
+  imageSizes,
+}: {
+  item: StatCalloutItemData;
+  imageSizes: string;
+}) => {
   const isImageText = item.backgroundType === 'imageText';
   const alignment = isImageText
     ? titleAlignment.top
