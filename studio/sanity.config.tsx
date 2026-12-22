@@ -45,6 +45,7 @@ import { copyAction } from './actions/fieldActions/CustomCopyFieldAction';
 //Table plugin
 import { table } from './plugins/importTable';
 import { locations } from './presentation/locations';
+import { resolvePreviewUrl } from './presentation/resolvePreviewUrl';
 import CustomDocumentInternationalizationMenu from './schemas/components/CustomDocumentInternationalizationMenu';
 import { studioThemeOptions } from './studioTheme';
 import './styles/fonts.css';
@@ -157,18 +158,7 @@ const getConfig = (
       }),
     presentationTool({
       previewUrl: {
-        initial: ({ origin }) => {
-          if (origin.includes('localhost')) {
-            return 'http://localhost:3000';
-          }
-          if (
-            dataset === 'global-development' &&
-            !origin.includes('localhost')
-          ) {
-            return 'https://web-global-development-equinor-web-sites-dev.c2.radix.equinor.com';
-          }
-          return `https://web${dataset !== 'global' ? `-${dataset}` : ''}-equinor-web-sites-preprod.c2.radix.equinor.com`;
-        },
+        initial: ({ origin }) => resolvePreviewUrl(origin, dataset),
         previewMode: {
           enable: '/api/draft',
         },
