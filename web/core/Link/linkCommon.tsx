@@ -8,7 +8,7 @@ export const iconRotation: Record<string, string> = {
   externalUrl: '-rotate-45',
   downloadableFile: 'rotate-90',
   downloadableImage: 'rotate-90',
-  anchorLink: 'rotate-90',
+  anchorLink: '',
   internalUrl: '',
 };
 
@@ -17,8 +17,6 @@ export const getArrowAnimation = (type: LinkType) => {
     case 'downloadableFile':
     case 'downloadableImage':
       return 'group-hover/link:translate-y-0.5';
-    case 'anchorLink':
-      return 'translate-y-0.5 group-hover/link:translate-y-1.5';
     case 'icsLink':
       return 'translate-y-0.5 group-hover/link:scale-110';
     case 'externalUrl':
@@ -34,17 +32,8 @@ export const getArrowElement = (
   marginClassName?: string,
 ) => {
   const iconClassNames = twMerge(
-    `size-arrow-right
-    text-energy-red-100
-    dark:text-white-100
-    justify-self-end
-    min-h-arrow-right
-    min-w-arrow-right
-    ${iconRotation[type]}
-    ${getArrowAnimation(type)}
-    transition-all
-    duration-300
-  `,
+    `size-arrow-right text-energy-red-100 dark:text-white-100 min-h-arrow-right min-w-arrow-right justify-self-end ${iconRotation[type]}
+    ${getArrowAnimation(type)} transition-all duration-300`,
     iconClassName,
   );
   const marginClassNames = twMerge(`ml-6 xl:ml-8`, marginClassName);
@@ -57,7 +46,7 @@ export const getArrowElement = (
           className={`flex flex-col px-1 ${marginClassNames} translate-y-px`}
         >
           <ArrowRight className={iconClassNames} />
-          <div className="h-0.5 w-full bg-energy-red-100 dark:bg-white-100" />
+          <div className="bg-energy-red-100 dark:bg-white-100 h-0.5 w-full" />
         </div>
       );
     case 'icsLink':
