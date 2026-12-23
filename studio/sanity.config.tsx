@@ -156,7 +156,7 @@ const getConfig = (
       }),
     presentationTool({
       previewUrl: {
-        initial: ({ origin }) => resolvePreviewUrl(origin, dataset),
+        initial: ({ origin }) => resolvePreviewUrl(origin, datasetParam),
         previewMode: {
           enable: '/api/draft',
         },
