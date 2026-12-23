@@ -63,7 +63,7 @@ export const DefaultHero = ({
           titleClassName,
         )}
       >
-        <div className={twMerge('mx-auto max-w-content', px)}>
+        <div className={twMerge('max-w-content mx-auto', px)}>
           {eyebrow && <div className="mb-3">{eyebrow}</div>}
           {title &&
             (isPlainTitle ? (
@@ -87,7 +87,7 @@ export const DefaultHero = ({
           {subTitle && subTitle}
         </div>
       </div>
-      <div className="mx-auto max-w-content">
+      <div className="max-w-content mx-auto">
         {figure && (
           <div
             className={twMerge(
@@ -106,6 +106,7 @@ export const DefaultHero = ({
               withLayoutPx={false}
               loading="eager"
               fetchPriority="high"
+              sizes="(max-width: 1920px) 100vw, 1920px"
             />
           </div>
         )}
@@ -114,7 +115,7 @@ export const DefaultHero = ({
             fallback={
               <div
                 aria-hidden="true"
-                className="my-8 w-full border-grey-30 border-y-[0.5px] p-8"
+                className="border-grey-30 my-8 w-full border-y-[0.5px] p-8"
               />
             }
           >

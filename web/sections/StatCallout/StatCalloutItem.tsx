@@ -30,7 +30,13 @@ const titleAlignment = {
   bottom: 'justify-end',
 } as const;
 
-export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
+export const StatCalloutItem = ({
+  item,
+  imageSizes,
+}: {
+  item: StatCalloutItemData;
+  imageSizes: string;
+}) => {
   const isImageText = item.backgroundType === 'imageText';
   const alignment = isImageText
     ? titleAlignment.top
@@ -61,6 +67,7 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
           image={item.icon}
           fill
           grid="xs"
+          sizes={imageSizes}
           aspectRatio="original"
           className="text-slate-80 dark:text-white-100 absolute inset-0"
           imageClassName={`h-full w-full object-contain ${
@@ -98,6 +105,7 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
                 image={item.backgroundImage}
                 fill
                 grid="xs"
+                sizes={imageSizes}
                 aspectRatio="original"
                 className="absolute inset-0"
                 imageClassName="object-cover"
@@ -110,6 +118,7 @@ export const StatCalloutItem = ({ item }: { item: StatCalloutItemData }) => {
             image={item.backgroundImage}
             fill
             grid="xs"
+            sizes={imageSizes}
             aspectRatio={aspectRatio}
             className="absolute inset-0"
             imageClassName="object-cover"
