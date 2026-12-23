@@ -43,7 +43,6 @@ import './styles/customStyles.css';
 import { copyAction } from './actions/fieldActions/CustomCopyFieldAction';
 //Table plugin
 import { table } from './plugins/importTable';
-import { resolvePreviewUrl } from './presentation/resolvePreviewUrl';
 import CustomDocumentInternationalizationMenu from './schemas/components/CustomDocumentInternationalizationMenu';
 import { studioThemeOptions } from './studioTheme';
 import './styles/fonts.css';
@@ -154,17 +153,6 @@ const getConfig = (
         types: ['news', 'tag', 'countryTag', 'translation.metadata'],
         follow: ['inbound'],
       }),
-    presentationTool({
-      previewUrl: {
-        initial: ({ origin }) => resolvePreviewUrl(origin, datasetParam),
-        previewMode: {
-          enable: '/api/draft',
-        },
-      },
-      resolve: {
-        locations,
-      },
-    }),
     table(),
     internationalizedArray({
       languages: i18n.supportedLanguages,
