@@ -34,9 +34,12 @@ export const resolvePreviewUrl = async (origin: string, dataset: string) => {
     console.warn('Unable to read the Radix environment:', error);
   }
 
+  const hostname = new URL(origin).hostname;
   const isProduction = radixEnvironment
     ? radixEnvironment === 'prod' || radixEnvironment === 'production'
-    : new URL(origin).hostname.includes('equinor-web-sites-prod');
+    : hostname.includes('equinor-web-sites-prod') ||
+      hostname === 'equinor.sanity.studio' ||
+      hostname === 'equinor-restricted.sanity.studio';
   const env = isProduction ? 'prod' : 'preprod';
   return `https://web${dataset !== 'global' ? `-${dataset}` : ''}-equinor-web-sites-${env}.c2.radix.equinor.com`;
 };
