@@ -1,18 +1,23 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
 
-const path = require('path')
-const express = require('express')
-const fallback = require('express-history-api-fallback')
+const path = require('path');
+const express = require('express');
+const fallback = require('express-history-api-fallback');
 
-const port = process.env.PORT || 3333
-const rootDir = process.env.ROOT_DIR || path.join(__dirname, 'dist')
+const port = process.env.PORT || 3333;
+const rootDir = process.env.ROOT_DIR || path.join(__dirname, 'dist');
 
-const app = express()
-app.use(express.static(rootDir))
-app.use(fallback('index.html', { root: rootDir }))
+const app = express();
+app.get('/api/studio-environment', (_req, res) => {
+  res.set('Cache-Control', 'no-store').json({
+    radixEnvironment: process.env.RADIX_ENVIRONMENT || null,
+  });
+});
+app.use(express.static(rootDir));
+app.use(fallback('index.html', { root: rootDir }));
 
 const server = app.listen(port, function () {
-  console.log('Sanity studio listening on http://localhost:' + port)
-})
+  console.log('Sanity studio listening on http://localhost:' + port);
+});
 
-module.exports = server
+module.exports = server;

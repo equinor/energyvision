@@ -1,32 +1,17 @@
 //import { defaultLanguage } from './languages'
-import { dataset } from './sanity.client'
+
+import { resolvePreviewUrl } from './presentation/resolvePreviewUrl';
+import { dataset } from './sanity.client';
 
 //import { getLocaleFromName } from './src/lib/localization'
 
 // Any random string, must match SANITY_PREVIEW_SECRET in the Next.js .env.local file
 //const previewSecret = import.meta.env.SANITY_STUDIO_PREVIEW_SECRET
 
-const remoteUrl = () => {
-  const env = window.location.hostname.includes('equinor-web-sites-preprod')
-    ? 'preprod'
-    : 'prod'
-  switch (dataset) {
-    case 'global':
-      return `https://web-equinor-web-sites-${env}.c2.radix.equinor.com`
-    case 'global-development':
-      return 'https://web-global-development-equinor-web-sites-dev.c2.radix.equinor.com'
-    default:
-      return `https://web-${dataset}-equinor-web-sites-${env}.c2.radix.equinor.com`
-  }
-}
+export const baseUrl = resolvePreviewUrl(window.location.origin, dataset);
 
-const localUrl = 'http://localhost/3000' //import.meta.env.SANITY_STUDIO_PROJECT_URL
-
-export const baseUrl =
-  window.location.hostname === 'localhost' ? localUrl : remoteUrl()
-
-/*export default function resolveProductionUrl(doc) {
-  const previewUrl = new URL(baseUrl)
+/*export default async function resolveProductionUrl(doc) {
+  const previewUrl = new URL(await baseUrl)
 
   previewUrl.pathname = '/api/preview'
   previewUrl.searchParams.append('type', doc?._type)

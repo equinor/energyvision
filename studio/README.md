@@ -13,3 +13,10 @@ Now you can do the following things:
 Use public Sanity APIs for custom inputs and previews. After upgrading Sanity,
 verify that breadcrumb fields remain editable and that document previews render
 in the delete dialog.
+
+## Presentation preview environment
+
+The Studio server exposes the non-sensitive `RADIX_ENVIRONMENT` value at
+`/api/studio-environment`. Presentation uses it to select the production or
+preproduction web preview, falling back to the Studio hostname when unavailable.
+The shared preview URL resolver is asynchronous; callers must await its result.
